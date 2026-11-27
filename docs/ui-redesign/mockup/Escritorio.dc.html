@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mes, computador</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16231C}a:hover{color:#16231C}
+.press{transition:transform 160ms cubic-bezier(0.23,1,0.32,1)}
+.press:active{transform:scale(0.97)}
+@media (hover: hover) and (pointer: fine){.navlink:hover{background:#E8ECE9}}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #16231C;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 860px; background: #F2F4F1; font-family: 'Onest', system-ui, sans-serif; color: #16231C; font-variant-numeric: tabular-nums; display: flex; flex-wrap: wrap; align-items: stretch">
+
+  <nav aria-label="Secciones" style="flex: 1 1 220px; max-width: 260px; min-width: 200px; background: #FFFFFF; border-right: 1px solid #E3E8E4; padding: 24px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px">
+    <div style="font-size: 18px; font-weight: 700; padding: 4px 12px 22px 12px; letter-spacing: -0.01em">Mis cuentas</div>
+    <a class="navlink" href="#" aria-current="page" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 12px; text-decoration: none; background: #E3E8E4; font-size: 15px; font-weight: 600">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"></path></svg>
+      Mes
+    </a>
+    <a class="navlink" href="#" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 12px; text-decoration: none; color: #33433A; font-size: 15px; font-weight: 500">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>
+      Ingresos
+    </a>
+    <a class="navlink" href="#" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 12px; text-decoration: none; color: #33433A; font-size: 15px; font-weight: 500">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"></path></svg>
+      Historial
+    </a>
+    <a class="navlink" href="#" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 12px; text-decoration: none; color: #33433A; font-size: 15px; font-weight: 500">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M14 4v6M8 14v6"></path></svg>
+      Ajustes
+    </a>
+  </nav>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 28px clamp(16px, 4vw, 48px) 40px clamp(16px, 4vw, 48px); box-sizing: border-box">
+    <div style="max-width: 1040px; margin: 0 auto">
+      <div style="display: flex; align-items: center; gap: 4px; margin-left: -10px">
+        <button class="press" aria-label="Mes anterior" style="width: 44px; height: 44px; border: 0; background: transparent; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #16231C; cursor: pointer">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+        </button>
+        <h1 style="margin: 0; font-size: 22px; font-weight: 600">Noviembre 2026</h1>
+        <button class="press" aria-label="Mes siguiente" style="width: 44px; height: 44px; border: 0; background: transparent; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #16231C; cursor: pointer">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+        </button>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 24px; margin-top: 18px; align-items: flex-start">
+
+        <section aria-label="Cuentas del mes" style="flex: 3 1 420px; min-width: 0">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <div style="font-size: 15px; color: #4B5A52">{{ heroLabel }}</div>
+            <div style="font-size: 52px; line-height: 1.05; font-weight: 600; letter-spacing: -0.02em; color: {{ heroColor }}">{{ pendingTotal }}</div>
+            <div style="font-size: 15px; color: #4B5A52">{{ countLabel }}</div>
+            <div style="display: flex; gap: 4px; margin-top: 14px; max-width: 520px" role="img" aria-label="{{ stripLabel }}">
+              <sc-for list="{{ strip }}" as="seg" hint-placeholder-count="7">
+                <div style="{{ seg.style }}"></div>
+              </sc-for>
+            </div>
+          </div>
+
+          <sc-if value="{{ hasPending }}" hint-placeholder-val="{{ true }}">
+            <h2 style="margin: 28px 0 8px 0; font-size: 15px; font-weight: 600">Por pagar</h2>
+            <div style="background: #FFFFFF; border-radius: 18px; overflow: hidden">
+              <sc-for list="{{ pending }}" as="item" hint-placeholder-count="4">
+                <div style="display: flex; align-items: center; gap: 14px; padding: 10px 14px 10px 16px; min-height: 64px; box-sizing: border-box; border-top: {{ item.divider }}">
+                  <div style="width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: {{ item.tint }}; color: {{ item.color }}">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ item.icon }}"></path></svg>
+                  </div>
+                  <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                    <div style="font-size: 16px; font-weight: 500">{{ item.name }}</div>
+                    <div style="font-size: 13px; color: #4B5A52">{{ item.hint }}</div>
+                  </div>
+                  <sc-if value="{{ item.editing }}" hint-placeholder-val="{{ false }}">
+                    <label for="{{ item.inputId }}" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Monto pagado de {{ item.name }}</label>
+                    <div style="display: flex; align-items: center; gap: 4px; height: 40px; padding: 0 12px; border-radius: 12px; background: #F2F4F1; width: 130px; box-sizing: border-box">
+                      <span style="color: #4B5A52; font-weight: 600">$</span>
+                      <input id="{{ item.inputId }}" inputmode="numeric" value="{{ draft }}" onInput="{{ setDraft }}" style="flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 15px; font-weight: 600; color: #16231C">
+                    </div>
+                    <button class="press" onClick="{{ confirm }}" style="height: 40px; padding: 0 16px; border-radius: 12px; border: 0; background: #16231C; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Confirmar</button>
+                  </sc-if>
+                  <sc-if value="{{ item.idle }}" hint-placeholder-val="{{ true }}">
+                    <button class="press" onClick="{{ item.open }}" style="height: 40px; padding: 0 16px; border-radius: 12px; border: 1.5px solid #16231C; background: #FFFFFF; color: #16231C; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Pagar</button>
+                  </sc-if>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <h2 style="margin: 28px 0 8px 0; font-size: 15px; font-weight: 600">Pagadas</h2>
+          <div style="background: #FFFFFF; border-radius: 18px; overflow: hidden">
+            <sc-for list="{{ paid }}" as="item" hint-placeholder-count="3">
+              <div style="display: flex; align-items: center; gap: 14px; padding: 10px 16px; min-height: 56px; box-sizing: border-box; border-top: {{ item.divider }}">
+                <div style="width: 28px; height: 28px; border-radius: 999px; background: #1E7A4B; color: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+                </div>
+                <div style="flex: 1; min-width: 0; font-size: 15px; color: #33433A">{{ item.name }}</div>
+                <div style="font-size: 13px; color: #4B5A52; width: 60px; text-align: right">{{ item.date }}</div>
+                <div style="font-size: 15px; font-weight: 600; width: 96px; text-align: right">{{ item.amountLabel }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+
+        <aside aria-label="Resumen del mes" style="flex: 2 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+          <div style="background: #FFFFFF; border-radius: 18px; padding: 20px">
+            <h2 style="margin: 0 0 16px 0; font-size: 15px; font-weight: 600">Flujo del mes</h2>
+            <div style="display: flex; flex-direction: column; gap: 14px">
+              <sc-for list="{{ flow }}" as="f" hint-placeholder-count="4">
+                <div style="display: flex; flex-direction: column; gap: 6px">
+                  <div style="display: flex; justify-content: space-between; font-size: 14px">
+                    <span style="color: #33433A">{{ f.label }}</span>
+                    <span style="font-weight: 600">{{ f.value }}</span>
+                  </div>
+                  <div style="height: 10px; border-radius: 999px; background: #EEF1EE; overflow: hidden">
+                    <div style="{{ f.style }}"></div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="background: #16231C; color: #FFFFFF; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 6px">
+            <div style="font-size: 14px; color: #C9D3CD">Te quedará a fin de mes</div>
+            <div style="font-size: 30px; font-weight: 600; letter-spacing: -0.01em">$1.016.570</div>
+            <div style="font-size: 13px; color: #C9D3CD">Si pagas lo pendiente según lo esperado</div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":860}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      paid: { arriendo: { amount: 450000, date: '3 nov' }, luz: { amount: 38000, date: '3 nov' }, agua: { amount: 18000, date: '3 nov' } },
+      editing: null,
+      draft: ''
+    };
+  }
+  renderVals() {
+    const P = {
+      house: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
+      bulb: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V17h5v-1.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z',
+      drop: 'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z',
+      flame: 'M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-3.5 2-5 1 1.5 2 2 3 2-1-2-1-4 0-7z',
+      wifi: 'M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a14.5 14.5 0 0 1 20 0M12 19.5h.01',
+      phone: 'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2',
+      bus: 'M6 4h12a2 2 0 0 1 2 2v10H4V6a2 2 0 0 1 2-2zM4 11h16M7 16v3M17 16v3M8 13.5h.01M16 13.5h.01'
+    };
+    const services = [
+      { id: 'arriendo', name: 'Arriendo', expected: 450000, color: '#B4460A', tint: '#FBE9DD', icon: P.house },
+      { id: 'luz', name: 'Luz', expected: 38000, color: '#8A5A00', tint: '#F8EDD2', icon: P.bulb },
+      { id: 'agua', name: 'Agua', expected: 18000, color: '#1D4ED8', tint: '#E1E9FB', icon: P.drop },
+      { id: 'gas', name: 'Gas', expected: 22950, color: '#B0175A', tint: '#F9E1EB', icon: P.flame },
+      { id: 'internet', name: 'Internet', expected: 24990, color: '#6532C9', tint: '#ECE5FA', icon: P.wifi },
+      { id: 'telefono', name: 'Teléfono', expected: 15990, color: '#0F6E66', tint: '#DDF1EE', icon: P.phone },
+      { id: 'transporte', name: 'Transporte', expected: 43500, color: '#47710E', tint: '#E8F0DA', icon: P.bus }
+    ];
+    const fmt = (n) => '$' + Math.round(n).toLocaleString('es-CL');
+    const paidMap = this.state.paid;
+    const pendingRaw = services.filter((s) => !paidMap[s.id]);
+    const paidRaw = services.filter((s) => paidMap[s.id]);
+    const pendingTotal = pendingRaw.reduce((a, s) => a + s.expected, 0);
+    const paidTotal = paidRaw.reduce((a, s) => a + paidMap[s.id].amount, 0);
+    const income = 1630000;
+    const divider = (i) => (i === 0 ? '0' : '1px solid #E3E8E4');
+    const editing = services.find((s) => s.id === this.state.editing);
+    const bar = (v, color) => 'height: 100%; border-radius: 999px; background: ' + color + '; width: ' + Math.max(2, Math.round((v / income) * 100)) + '%';
+    return {
+      heroLabel: pendingRaw.length ? 'Te falta pagar' : 'Mes al día',
+      heroColor: pendingRaw.length ? '#16231C' : '#1E7A4B',
+      pendingTotal: fmt(pendingTotal),
+      countLabel: pendingRaw.length ? pendingRaw.length + ' de ' + services.length + ' cuentas pendientes' : 'Todas las cuentas pagadas',
+      stripLabel: paidRaw.length + ' de ' + services.length + ' cuentas pagadas',
+      strip: services.map((s) => ({
+        style: paidMap[s.id]
+          ? 'flex: 1; height: 10px; border-radius: 4px; background: ' + s.color
+          : 'flex: 1; height: 10px; border-radius: 4px; box-sizing: border-box; border: 2px solid ' + s.color + '; opacity: 0.55'
+      })),
+      hasPending: pendingRaw.length > 0,
+      pending: pendingRaw.map((s, i) => ({
+        ...s, divider: divider(i), hint: 'Sugerido ' + fmt(s.expected), inputId: 'monto-' + s.id,
+        editing: this.state.editing === s.id, idle: this.state.editing !== s.id,
+        open: () => this.setState({ editing: s.id, draft: Math.round(s.expected).toLocaleString('es-CL') })
+      })),
+      paid: paidRaw.map((s, i) => ({ ...s, divider: divider(i), amountLabel: fmt(paidMap[s.id].amount), date: paidMap[s.id].date })),
+      draft: this.state.draft,
+      setDraft: (e) => this.setState({ draft: e.target.value }),
+      confirm: () => {
+        if (!editing) return;
+        const amount = Number(String(this.state.draft).replace(/\D/g, '')) || editing.expected;
+        this.setState({ editing: null, paid: { ...paidMap, [editing.id]: { amount, date: 'Hoy' } } });
+      },
+      flow: [
+        { label: 'Ingresos', value: fmt(income), style: bar(income, '#1E7A4B') },
+        { label: 'Pagado', value: fmt(paidTotal), style: bar(paidTotal, '#16231C') },
+        { label: 'Por pagar', value: fmt(pendingTotal), style: bar(pendingTotal, '#A3510B') }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

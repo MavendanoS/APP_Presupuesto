@@ -1,0 +1,20 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-11-27T15:00:00Z" },
+  "title": "Rediseño APP Presupuesto",
+  "launch": { "view": "canvas" },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": { "x": 0, "y": 0, "w": 390, "h": 844, "title": "Mes (celular)", "is_interactive": true, "radius": 32 },
+    "Historial.dc.html": { "x": 470, "y": 0, "w": 390, "h": 844, "title": "Historial (celular)", "is_interactive": true, "radius": 32 },
+    "Ingresos.dc.html": { "x": 940, "y": 0, "w": 390, "h": 844, "title": "Ingresos (celular)", "radius": 32 },
+    "Ajustes.dc.html": { "x": 1410, "y": 0, "w": 390, "h": 844, "title": "Ajustes (celular)", "radius": 32 },
+    "Escritorio.dc.html": { "x": 0, "y": 1250, "w": 1360, "h": 860, "title": "Mes (computador)", "expand": "fill", "is_interactive": true }
+  },
+  "order": ["Main.dc.html", "Historial.dc.html", "Ingresos.dc.html", "Ajustes.dc.html", "Escritorio.dc.html"],
+  "notes": {
+    "celular": { "x": 0, "y": -260, "text": "Celular: barra de pestañas abajo, al alcance del pulgar", "kind": "title1", "maxW": 1800 },
+    "escritorio": { "x": 0, "y": 990, "text": "Computador: barra lateral y lista + resumen lado a lado", "kind": "title1", "maxW": 1360 }
+  },
+  "designSystems": []
+}
