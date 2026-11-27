@@ -1,0 +1,40 @@
+<div class="shell">
+  <nav class="side-nav" [attr.aria-label]="'nav.sections' | transloco">
+    <div class="side-nav__title">{{ 'nav.brand' | transloco }}</div>
+    @for (item of items; track item.id) {
+      <a
+        class="side-nav__link"
+        [routerLink]="item.path"
+        [class.is-active]="section() === item.id"
+        [attr.aria-current]="section() === item.id ? 'page' : null"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             [attr.stroke-width]="section() === item.id ? 2 : 1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path [attr.d]="item.icon"></path>
+        </svg>
+        {{ item.labelKey | transloco }}
+      </a>
+    }
+  </nav>
+
+  <main class="shell__main">
+    <router-outlet />
+  </main>
+
+  <nav class="tab-bar" [attr.aria-label]="'nav.sections' | transloco">
+    @for (item of items; track item.id) {
+      <a
+        class="tab-bar__link"
+        [routerLink]="item.path"
+        [class.is-active]="section() === item.id"
+        [attr.aria-current]="section() === item.id ? 'page' : null"
+      >
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             [attr.stroke-width]="section() === item.id ? 2 : 1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path [attr.d]="item.icon"></path>
+        </svg>
+        <span>{{ item.labelKey | transloco }}</span>
+      </a>
+    }
+  </nav>
+</div>

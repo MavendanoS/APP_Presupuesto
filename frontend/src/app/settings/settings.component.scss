@@ -1,0 +1,173 @@
+:host {
+  display: block;
+}
+
+.ajustes {
+  padding-top: 14px;
+
+  &__error {
+    padding: 0 16px;
+
+    @media (min-width: 768px) {
+      padding: 0;
+    }
+  }
+
+  &__empty {
+    margin-top: 0;
+  }
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px 0 24px;
+
+  @media (min-width: 768px) {
+    padding: 0 0 0 2px;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  &__action {
+    font-size: 15px;
+  }
+}
+
+.link-list {
+  list-style: none;
+  padding: 0;
+  margin-bottom: 0;
+
+  > li + li {
+    border-top: 1px solid var(--line);
+  }
+}
+
+.link-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 12px 8px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
+  &:disabled {
+    cursor: progress;
+  }
+
+  &__tile {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    font-size: 17px;
+  }
+
+  &__name {
+    flex: 1;
+    min-width: 0;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__value {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--text-2);
+    white-space: nowrap;
+  }
+
+  &__chevron {
+    flex-shrink: 0;
+    color: var(--muted);
+  }
+
+  &.is-inactive &__name,
+  &.is-inactive &__tile {
+    opacity: 0.6;
+  }
+
+  &--danger {
+    color: var(--danger);
+
+    .link-row__name {
+      font-weight: 500;
+    }
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link-row:hover {
+    background: #F7F9F7;
+    color: var(--ink);
+  }
+
+  .link-row--danger:hover {
+    color: var(--danger);
+  }
+}
+
+.tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--line);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.indicators {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 14px 6px;
+}
+
+.indicator {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 10px;
+
+  & + & {
+    border-left: 1px solid var(--line);
+  }
+
+  &__label {
+    font-size: 13px;
+    color: var(--text-2);
+  }
+
+  &__value {
+    font-size: 16px;
+    font-weight: 600;
+  }
+}
+
+.version {
+  margin: 0;
+  padding: 24px 24px 8px;
+  font-size: 13px;
+  color: var(--text-2);
+  text-align: center;
+}

@@ -1,0 +1,101 @@
+<div class="page ajustes">
+  <h1 class="page-title">{{ 'settings.title' | transloco }}</h1>
+
+  @if (errorMessage()) {
+    <div class="ajustes__error">
+      <app-error-message [message]="errorMessage()!" (dismissed)="errorMessage.set(null)" />
+    </div>
+  }
+
+  <!-- Mis cuentas fijas -->
+  <div class="section-head">
+    <h2 class="section-head__title">{{ 'settings.myBills' | transloco }}</h2>
+    <a routerLink="/services/new" class="ui-btn ui-btn--link section-head__action">{{ 'common.add' | transloco }}</a>
+  </div>
+
+  @if (loading()) {
+    <app-loading [message]="'common.loading' | transloco" />
+  } @else if (services().length === 0) {
+    <div class="empty-card ajustes__empty">
+      <p class="mb-3">{{ 'services.noServices' | transloco }}</p>
+      <a routerLink="/services/new" class="ui-btn ui-btn--outline">{{ 'services.add' | transloco }}</a>
+    </div>
+  } @else {
+    <ul class="surface link-list">
+      @for (s of services(); track s.id) {
+        <li>
+          <a class="link-row" [routerLink]="['/services/edit', s.id]" [class.is-inactive]="s.is_active === 0">
+            <span class="icon-tile link-row__tile" [style.background]="s.tint" [style.color]="s.color" aria-hidden="true">
+              <i [class]="'bi ' + s.icon"></i>
+            </span>
+            <span class="link-row__name">
+              {{ s.name }}
+              @if (s.is_active === 0) {
+                <span class="tag">{{ 'services.inactive' | transloco }}</span>
+              }
+            </span>
+            <span class="link-row__value amount">{{ amountLabel(s) }}</span>
+            <svg class="link-row__chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+          </a>
+        </li>
+      }
+    </ul>
+    <p class="muted-note">{{ 'settings.billsHint' | transloco }}</p>
+  }
+
+  <!-- Tu cuenta -->
+  <h2 class="group-title">{{ 'settings.yourAccount' | transloco }}</h2>
+  <ul class="surface link-list">
+    <li>
+      <a class="link-row" routerLink="/profile">
+        <span class="link-row__name">{{ 'settings.profile' | transloco }}</span>
+        <span class="link-row__value">{{ user()?.name }}</span>
+        <svg class="link-row__chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+      </a>
+    </li>
+    <li>
+      <button type="button" class="link-row" (click)="toggleLanguage()" [disabled]="savingLanguage()" [attr.aria-label]="('settings.language' | transloco) + ': ' + (languageLabelKey() | transloco) + '. ' + ('settings.changeLanguage' | transloco)">
+        <span class="link-row__name">{{ 'settings.language' | transloco }}</span>
+        <span class="link-row__value">
+          @if (savingLanguage()) {
+            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+          }
+          {{ languageLabelKey() | transloco }}
+        </span>
+        <i class="bi bi-arrow-left-right link-row__chevron" aria-hidden="true"></i>
+      </button>
+    </li>
+    <li>
+      <a class="link-row" routerLink="/profile" [queryParams]="{ tab: 'password' }">
+        <span class="link-row__name">{{ 'settings.changePassword' | transloco }}</span>
+        <svg class="link-row__chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+      </a>
+    </li>
+    <li>
+      <button type="button" class="link-row link-row--danger" (click)="logout()">
+        <span class="link-row__name">{{ 'nav.logout' | transloco }}</span>
+      </button>
+    </li>
+  </ul>
+
+  <!-- Indicadores económicos -->
+  @if (dollar() || uf()) {
+    <h2 class="group-title">{{ 'settings.indicators' | transloco }}</h2>
+    <div class="surface indicators">
+      @if (dollar()) {
+        <div class="indicator">
+          <span class="indicator__label">{{ 'indicators.dollar' | transloco }}</span>
+          <span class="indicator__value amount">{{ dollar() }}</span>
+        </div>
+      }
+      @if (uf()) {
+        <div class="indicator">
+          <span class="indicator__label">{{ 'indicators.uf' | transloco }}</span>
+          <span class="indicator__value amount">{{ uf() }}</span>
+        </div>
+      }
+    </div>
+  }
+
+  <p class="version">{{ 'common.version' | transloco }} {{ appVersion }}</p>
+</div>

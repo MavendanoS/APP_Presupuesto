@@ -5,7 +5,6 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { MonthlyIncomeService } from '../../core/services/monthly-income.service';
 import { CreateIncomeRequest, UpdateIncomeRequest } from '../../core/models';
-import { NavbarComponent } from '../../shared/components/navbar/navbar.component';
 import { LoadingComponent } from '../../shared/components/loading/loading.component';
 import { ErrorMessageComponent } from '../../shared/components/error-message/error-message.component';
 import { currentYearMonth, isValidYearMonth, todayLocalISO } from '../../shared/utils/date.utils';
@@ -18,7 +17,6 @@ import { currentYearMonth, isValidYearMonth, todayLocalISO } from '../../shared/
     FormsModule,
     RouterModule,
     TranslocoPipe,
-    NavbarComponent,
     LoadingComponent,
     ErrorMessageComponent
   ],

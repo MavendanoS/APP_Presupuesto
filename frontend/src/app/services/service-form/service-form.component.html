@@ -1,109 +1,145 @@
-<div class="page-container">
-  <app-navbar />
+<div class="form-page">
+  <a routerLink="/settings" class="ui-btn ui-btn--ghost form-page__back">
+    <i class="bi bi-chevron-left" aria-hidden="true"></i>{{ 'settings.title' | transloco }}
+  </a>
+  <h1 class="form-page__title">{{ (isEditMode() ? 'services.edit' : 'services.add') | transloco }}</h1>
 
-  <div class="container-fluid p-3 p-md-4">
-    @if (errorMessage()) {
-      <app-error-message [message]="errorMessage()!" (dismissed)="errorMessage.set(null)" />
-    }
+  @if (errorMessage()) {
+    <app-error-message [message]="errorMessage()!" (dismissed)="errorMessage.set(null)" />
+  }
 
-    <div class="row justify-content-center">
-      <div class="col-12 col-md-8 col-lg-6">
-        <div class="card shadow-sm border-0">
-          <div class="card-body p-4">
-            <h3 class="mb-4">
-              <i class="bi bi-gear me-2"></i>
-              {{ (isEditMode() ? 'services.edit' : 'services.add') | transloco }}
-            </h3>
+  <div class="form-page__card">
+    <form (ngSubmit)="onSubmit()">
+      <!-- Name -->
+      <div class="mb-3">
+        <label for="service-name" class="form-label">{{ 'services.name' | transloco }}</label>
+        <input
+          id="service-name"
+          type="text"
+          class="form-control"
+          [ngModel]="name()"
+          (ngModelChange)="name.set($event)"
+          name="name"
+          required
+          minlength="2"
+          [placeholder]="'services.namePlaceholder' | transloco"
+        />
+      </div>
 
-            <form (ngSubmit)="onSubmit()">
-              <!-- Name -->
-              <div class="mb-3">
-                <label class="form-label">{{ 'services.name' | transloco }}</label>
-                <input
-                  type="text"
-                  class="form-control"
-                  [ngModel]="name()"
-                  (ngModelChange)="name.set($event)"
-                  name="name"
-                  required
-                  minlength="2"
-                  [placeholder]="'services.namePlaceholder' | transloco"
-                />
-              </div>
+      <!-- Expected Amount -->
+      <div class="mb-3">
+        <label for="service-expected" class="form-label">{{ 'services.expectedAmount' | transloco }}</label>
+        <div class="input-group">
+          <span class="input-group-text">$</span>
+          <input
+            id="service-expected"
+            type="number"
+            inputmode="numeric"
+            class="form-control"
+            [ngModel]="expectedAmount()"
+            (ngModelChange)="expectedAmount.set($event)"
+            name="expectedAmount"
+            min="0"
+            [placeholder]="'services.expectedAmountPlaceholder' | transloco"
+          />
+        </div>
+        <div class="form-text">{{ 'services.expectedAmountHint' | transloco }}</div>
+      </div>
 
-              <!-- Color -->
-              <div class="mb-3">
-                <label class="form-label">{{ 'services.color' | transloco }}</label>
-                <div class="d-flex align-items-center gap-2">
-                  <input
-                    type="color"
-                    class="form-control form-control-color"
-                    [ngModel]="color()"
-                    (ngModelChange)="color.set($event)"
-                    name="color"
-                  />
-                  <span class="text-muted small">{{ color() }}</span>
-                </div>
-              </div>
-
-              <!-- Icon -->
-              <div class="mb-4">
-                <label class="form-label">{{ 'services.icon' | transloco }}</label>
-                <div class="d-flex flex-wrap gap-2">
-                  @for (ic of availableIcons; track ic) {
-                    <button
-                      type="button"
-                      class="btn btn-sm"
-                      [ngClass]="icon() === ic ? 'btn-primary' : 'btn-outline-secondary'"
-                      (click)="icon.set(ic)"
-                    >
-                      <i [class]="'bi ' + ic"></i>
-                    </button>
-                  }
-                </div>
-              </div>
-
-              <!-- Expected Amount -->
-              <div class="mb-4">
-                <label class="form-label">{{ 'services.expectedAmount' | transloco }}</label>
-                <div class="input-group">
-                  <span class="input-group-text">$</span>
-                  <input
-                    type="number"
-                    class="form-control"
-                    [ngModel]="expectedAmount()"
-                    (ngModelChange)="expectedAmount.set($event)"
-                    name="expectedAmount"
-                    min="0"
-                    [placeholder]="'services.expectedAmountPlaceholder' | transloco"
-                  />
-                </div>
-                <small class="text-muted">{{ 'services.expectedAmountHint' | transloco }}</small>
-              </div>
-
-              <!-- Preview -->
-              <div class="mb-4 p-3 bg-light rounded d-flex align-items-center gap-3">
-                <div class="rounded-circle" [style.background-color]="color()" style="width: 10px; height: 40px; border-radius: 5px !important;"></div>
-                <i [class]="'bi ' + icon() + ' fs-4'" [style.color]="color()"></i>
-                <span class="fw-semibold">{{ name() || ('services.namePlaceholder' | transloco) }}</span>
-              </div>
-
-              <!-- Actions -->
-              <div class="d-flex gap-2">
-                <button type="submit" class="btn btn-primary" [disabled]="loading() || !name() || name().trim().length < 2">
-                  @if (loading()) {
-                    <span class="spinner-border spinner-border-sm me-1"></span>
-                  }
-                  {{ 'common.save' | transloco }}
-                </button>
-                <a routerLink="/services" class="btn btn-outline-secondary">
-                  {{ 'common.cancel' | transloco }}
-                </a>
-              </div>
-            </form>
-          </div>
+      <!-- Color -->
+      <div class="mb-3">
+        <label for="service-color" class="form-label">{{ 'services.color' | transloco }}</label>
+        <div class="d-flex align-items-center gap-2">
+          <input
+            id="service-color"
+            type="color"
+            class="form-control form-control-color"
+            [ngModel]="color()"
+            (ngModelChange)="color.set($event)"
+            name="color"
+          />
+          <span class="text-muted small">{{ color() }}</span>
         </div>
       </div>
-    </div>
+
+      <!-- Icon -->
+      <fieldset class="mb-4">
+        <legend class="form-label">{{ 'services.icon' | transloco }}</legend>
+        <div class="icon-grid">
+          @for (ic of availableIcons; track ic) {
+            <button
+              type="button"
+              class="icon-choice"
+              [class.is-selected]="icon() === ic"
+              [attr.aria-pressed]="icon() === ic"
+              [attr.aria-label]="ic.replace('bi-', '')"
+              [style.--choice-color]="color()"
+              (click)="icon.set(ic)"
+            >
+              <i [class]="'bi ' + ic" aria-hidden="true"></i>
+            </button>
+          }
+        </div>
+      </fieldset>
+
+      <!-- Preview -->
+      <div class="preview mb-4" aria-hidden="true">
+        <span class="icon-tile" [style.background]="tint()" [style.color]="color()">
+          <i [class]="'bi ' + icon()"></i>
+        </span>
+        <span class="preview__name">{{ name() || ('services.namePlaceholder' | transloco) }}</span>
+      </div>
+
+      <!-- Active (solo al editar) -->
+      @if (isEditMode()) {
+        <div class="form-check form-switch active-switch mb-4">
+          <input
+            class="form-check-input"
+            type="checkbox"
+            role="switch"
+            id="service-active"
+            name="isActive"
+            [ngModel]="isActive()"
+            (ngModelChange)="isActive.set($event)"
+          />
+          <label class="form-check-label" for="service-active">{{ 'services.activeLabel' | transloco }}</label>
+          <div class="form-text">{{ 'services.activeHint' | transloco }}</div>
+        </div>
+      }
+
+      <!-- Actions -->
+      <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary" [disabled]="loading() || !name() || name().trim().length < 2">
+          @if (loading()) {
+            <span class="spinner-border spinner-border-sm text-white" aria-hidden="true"></span>
+          }
+          {{ 'common.save' | transloco }}
+        </button>
+        <a routerLink="/settings" class="btn btn-outline-secondary">
+          {{ 'common.cancel' | transloco }}
+        </a>
+      </div>
+    </form>
   </div>
+
+  <!-- Eliminar (solo al editar) -->
+  @if (isEditMode()) {
+    <div class="danger-zone">
+      @if (confirmingDelete()) {
+        <p class="danger-zone__text">{{ 'services.confirmDelete' | transloco }}</p>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" class="btn btn-danger" (click)="deleteService()" [disabled]="loading()">
+            {{ 'common.delete' | transloco }}
+          </button>
+          <button type="button" class="btn btn-outline-secondary" (click)="confirmingDelete.set(false)">
+            {{ 'common.cancel' | transloco }}
+          </button>
+        </div>
+      } @else {
+        <button type="button" class="ui-btn ui-btn--danger" (click)="confirmingDelete.set(true)">
+          <i class="bi bi-trash" aria-hidden="true"></i>{{ 'services.delete' | transloco }}
+        </button>
+      }
+    </div>
+  }
 </div>

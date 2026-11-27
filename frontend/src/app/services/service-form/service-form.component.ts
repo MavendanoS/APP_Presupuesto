@@ -1,16 +1,16 @@
-import { Component, OnInit, signal, inject } from '@angular/core';
+import { Component, OnInit, computed, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute, RouterModule } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { PaymentServiceService } from '../../core/services/payment-service.service';
-import { NavbarComponent } from '../../shared/components/navbar/navbar.component';
 import { ErrorMessageComponent } from '../../shared/components/error-message/error-message.component';
+import { tintColor } from '../../shared/utils/format.utils';
 
 @Component({
   selector: 'app-service-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, TranslocoPipe, NavbarComponent, ErrorMessageComponent],
+  imports: [CommonModule, FormsModule, RouterModule, TranslocoPipe, ErrorMessageComponent],
   templateUrl: './service-form.component.html',
   styleUrls: ['./service-form.component.scss']
 })
@@ -26,6 +26,11 @@ export class ServiceFormComponent implements OnInit {
   icon = signal('bi-receipt');
   color = signal('#3B82F6');
   expectedAmount = signal<number | null>(null);
+  isActive = signal(true);
+  confirmingDelete = signal(false);
+
+  /** Fondo suave del ícono en la vista previa */
+  tint = computed(() => tintColor(this.color()));
 
   availableIcons = [
     'bi-house', 'bi-lightbulb', 'bi-droplet', 'bi-fire', 'bi-wifi',
@@ -57,6 +62,7 @@ export class ServiceFormComponent implements OnInit {
         this.icon.set(data.service.icon);
         this.color.set(data.service.color);
         this.expectedAmount.set(data.service.expected_amount);
+        this.isActive.set(data.service.is_active === 1);
         this.loading.set(false);
       },
       error: (error) => {
@@ -79,16 +85,33 @@ export class ServiceFormComponent implements OnInit {
     } else {
       data.expected_amount = null;
     }
+    if (this.isEditMode()) {
+      data.is_active = this.isActive() ? 1 : 0;
+    }
 
     const request$ = this.isEditMode()
       ? this.paymentServiceService.updateService(this.serviceId()!, data)
       : this.paymentServiceService.createService(data);
 
     request$.subscribe({
-      next: () => this.router.navigate(['/services']),
+      next: () => this.router.navigate(['/settings']),
       error: (error) => {
         this.errorMessage.set(error?.message || this.transloco.translate('messages.saveError'));
         this.loading.set(false);
+      }
+    });
+  }
+
+  deleteService(): void {
+    const id = this.serviceId();
+    if (id === null) return;
+    this.loading.set(true);
+    this.paymentServiceService.deleteService(id).subscribe({
+      next: () => this.router.navigate(['/settings']),
+      error: (error) => {
+        this.errorMessage.set(error?.message || this.transloco.translate('messages.deleteError'));
+        this.loading.set(false);
+        this.confirmingDelete.set(false);
       }
     });
   }

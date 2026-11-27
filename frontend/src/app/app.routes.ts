@@ -8,6 +8,7 @@ export const routes: Routes = [
     pathMatch: 'full'
   },
   {
+    // Páginas de autenticación: sin navegación
     path: 'auth',
     canActivate: [publicGuard],
     children: [
@@ -35,64 +36,74 @@ export const routes: Routes = [
     ]
   },
   {
-    path: 'dashboard',
+    // Pantallas autenticadas: comparten el marco con barra lateral / barra de pestañas
+    path: '',
     canActivate: [authGuard],
-    loadComponent: () => import('./dashboard/dashboard.component').then(m => m.DashboardComponent)
-  },
-  {
-    path: 'history',
-    canActivate: [authGuard],
+    loadComponent: () => import('./layout/shell/shell.component').then(m => m.ShellComponent),
     children: [
       {
-        path: '',
-        loadComponent: () => import('./history/payment-history/payment-history.component').then(m => m.PaymentHistoryComponent)
+        path: 'dashboard',
+        loadComponent: () => import('./dashboard/dashboard.component').then(m => m.DashboardComponent)
+      },
+      {
+        path: 'history',
+        children: [
+          {
+            path: '',
+            loadComponent: () => import('./history/history.component').then(m => m.HistoryComponent)
+          },
+          {
+            // Ruta antigua: el historial de ingresos ahora es una pestaña de Historial
+            path: 'incomes',
+            redirectTo: '/history?tab=ingresos'
+          }
+        ]
       },
       {
         path: 'incomes',
-        loadComponent: () => import('./history/income-history/income-history.component').then(m => m.IncomeHistoryComponent)
+        children: [
+          {
+            path: '',
+            loadComponent: () => import('./incomes/income-list/income-list.component').then(m => m.IncomeListComponent)
+          },
+          {
+            path: 'new',
+            loadComponent: () => import('./incomes/income-form/income-form.component').then(m => m.IncomeFormComponent)
+          },
+          {
+            path: 'edit/:id',
+            loadComponent: () => import('./incomes/income-form/income-form.component').then(m => m.IncomeFormComponent)
+          }
+        ]
+      },
+      {
+        path: 'settings',
+        loadComponent: () => import('./settings/settings.component').then(m => m.SettingsComponent)
+      },
+      {
+        path: 'services',
+        children: [
+          {
+            // La lista de cuentas fijas ahora vive en Ajustes
+            path: '',
+            pathMatch: 'full',
+            redirectTo: '/settings'
+          },
+          {
+            path: 'new',
+            loadComponent: () => import('./services/service-form/service-form.component').then(m => m.ServiceFormComponent)
+          },
+          {
+            path: 'edit/:id',
+            loadComponent: () => import('./services/service-form/service-form.component').then(m => m.ServiceFormComponent)
+          }
+        ]
+      },
+      {
+        path: 'profile',
+        loadComponent: () => import('./user/user-profile.component').then(m => m.UserProfileComponent)
       }
     ]
-  },
-  {
-    path: 'incomes',
-    canActivate: [authGuard],
-    children: [
-      {
-        path: '',
-        loadComponent: () => import('./incomes/income-list/income-list.component').then(m => m.IncomeListComponent)
-      },
-      {
-        path: 'new',
-        loadComponent: () => import('./incomes/income-form/income-form.component').then(m => m.IncomeFormComponent)
-      },
-      {
-        path: 'edit/:id',
-        loadComponent: () => import('./incomes/income-form/income-form.component').then(m => m.IncomeFormComponent)
-      }
-    ]
-  },
-  {
-    path: 'services',
-    canActivate: [authGuard],
-    children: [
-      {
-        path: '',
-        loadComponent: () => import('./services/service-list/service-list.component').then(m => m.ServiceListComponent)
-      },
-      {
-        path: 'new',
-        loadComponent: () => import('./services/service-form/service-form.component').then(m => m.ServiceFormComponent)
-      },
-      {
-        path: 'edit/:id',
-        loadComponent: () => import('./services/service-form/service-form.component').then(m => m.ServiceFormComponent)
-      }
-    ]
-  },
-  {
-    path: 'profile',
-    canActivate: [authGuard],
-    loadComponent: () => import('./user/user-profile.component').then(m => m.UserProfileComponent)
   },
   {
     path: '**',

@@ -1,0 +1,125 @@
+// Las pestañas NO se animan: se usan decenas de veces al día.
+
+.shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+}
+
+.shell__main {
+  min-width: 0;
+  // El contenido nunca queda tapado por la barra inferior
+  padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
+}
+
+// --- Celular: barra de pestañas fija abajo -------------------------------
+.tab-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1030;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  height: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
+  padding: 6px 8px calc(14px + env(safe-area-inset-bottom, 0px));
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+
+  &__link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 44px;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+
+    &.is-active {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tab-bar__link:hover {
+    color: var(--ink);
+  }
+}
+
+// --- Computador: barra lateral -----------------------------------------
+.side-nav {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .shell {
+    display: grid;
+    grid-template-columns: var(--sidenav-w) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .shell__main {
+    padding-bottom: 0;
+  }
+
+  .tab-bar {
+    display: none;
+  }
+
+  .side-nav {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 24px 14px;
+    background: var(--surface);
+    border-right: 1px solid var(--line);
+    overflow-y: auto;
+
+    &__title {
+      padding: 4px 12px 22px;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    &__link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      color: var(--body-2);
+      font-size: 15px;
+      font-weight: 500;
+
+      &.is-active {
+        background: var(--line);
+        color: var(--ink);
+        font-weight: 600;
+      }
+    }
+  }
+}
+
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  .side-nav__link:not(.is-active):hover {
+    background: #E8ECE9;
+    color: var(--ink);
+  }
+}
