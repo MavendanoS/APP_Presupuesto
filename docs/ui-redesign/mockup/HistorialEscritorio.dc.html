@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Historial, computador</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16231C}a:hover{color:#16231C}
+.press{transition:transform 160ms cubic-bezier(0.23,1,0.32,1)}
+.press:active{transform:scale(0.97)}
+@media (hover: hover) and (pointer: fine){.navlink:hover{background:#E8ECE9}}
+button:focus-visible,a:focus-visible{outline:2px solid #16231C;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 900px; background: #F2F4F1; font-family: 'Onest', system-ui, sans-serif; color: #16231C; font-variant-numeric: tabular-nums; display: flex; flex-wrap: wrap; align-items: stretch">
+
+  <nav aria-label="Secciones" style="flex: 1 1 220px; max-width: 260px; min-width: 200px; background: #FFFFFF; border-right: 1px solid #E3E8E4; padding: 24px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px">
+    <div style="font-size: 18px; font-weight: 700; padding: 4px 12px 22px 12px; letter-spacing: -0.01em">Mis cuentas</div>
+    <a class="navlink" href="Escritorio.dc.html" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 12px; text-decoration: none; color: #33433A; font-size: 15px; font-weight: 500">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"></path></svg>
+      Mes
+    </a>
+    <a class="navlink" href="#" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 12px; text-decoration: none; color: #33433A; font-size: 15px; font-weight: 500">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>
+      Ingresos
+    </a>
+    <a class="navlink" href="#" aria-current="page" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 12px; text-decoration: none; background: #E3E8E4; font-size: 15px; font-weight: 600">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"></path></svg>
+      Historial
+    </a>
+    <a class="navlink" href="#" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 12px; text-decoration: none; color: #33433A; font-size: 15px; font-weight: 500">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M14 4v6M8 14v6"></path></svg>
+      Ajustes
+    </a>
+  </nav>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 28px clamp(16px, 4vw, 48px) 40px clamp(16px, 4vw, 48px); box-sizing: border-box">
+    <div style="max-width: 1080px; margin: 0 auto">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+        <h1 style="margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.01em">Historial</h1>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+          <div role="tablist" aria-label="Tipo de historial" style="background: #E3E8E4; border-radius: 14px; padding: 4px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; width: 240px">
+            <sc-for list="{{ kinds }}" as="k" hint-placeholder-count="2">
+              <button class="press" role="tab" aria-selected="{{ k.selected }}" onClick="{{ k.pick }}" style="{{ k.style }}">{{ k.label }}</button>
+            </sc-for>
+          </div>
+          <div style="display: flex; gap: 8px">
+            <sc-for list="{{ ranges }}" as="r" hint-placeholder-count="3">
+              <button class="press" aria-pressed="{{ r.selected }}" onClick="{{ r.pick }}" style="{{ r.style }}">{{ r.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 24px; margin-top: 22px; align-items: flex-start">
+
+        <section aria-label="Gráfico" style="flex: 3 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+          <sc-if value="{{ isPagos }}" hint-placeholder-val="{{ true }}">
+            <div style="background: #FFFFFF; border-radius: 18px; padding: 16px 18px">
+              <div style="display: flex; align-items: center; justify-content: space-between; min-height: 32px">
+                <span id="filtro-cuentas-desk" style="font-size: 14px; font-weight: 600">{{ filterLabel }}</span>
+                <sc-if value="{{ hasSelection }}" hint-placeholder-val="{{ false }}">
+                  <button class="press" onClick="{{ clear }}" style="height: 32px; padding: 0 10px; border: 0; border-radius: 10px; background: transparent; color: #1E7A4B; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Limpiar</button>
+                </sc-if>
+              </div>
+              <div role="group" aria-labelledby="filtro-cuentas-desk" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px">
+                <button class="press" aria-pressed="{{ allSelected }}" onClick="{{ clear }}" style="{{ allStyle }}">Todas</button>
+                <sc-for list="{{ chips }}" as="c" hint-placeholder-count="7">
+                  <button class="press" aria-pressed="{{ c.selected }}" onClick="{{ c.toggle }}" style="{{ c.style }}">
+                    <span style="{{ c.dotStyle }}" aria-hidden="true"></span>
+                    {{ c.name }}
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+
+          <div style="background: #FFFFFF; border-radius: 18px; padding: 22px 24px 18px 24px">
+            <div style="font-size: 14px; color: #4B5A52">{{ avgLabel }}</div>
+            <div style="font-size: 34px; font-weight: 600; margin-top: 4px; letter-spacing: -0.01em">{{ avg }}</div>
+            <div style="display: flex; align-items: flex-end; gap: 18px; height: 260px; margin-top: 22px" role="img" aria-label="{{ chartLabel }}">
+              <sc-for list="{{ bars }}" as="b" hint-placeholder-count="6">
+                <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; height: 100%">
+                  <div style="font-size: 12px; font-weight: 600; color: #33433A">{{ b.value }}</div>
+                  <div style="{{ b.stackStyle }}">
+                    <sc-for list="{{ b.segs }}" as="seg" hint-placeholder-count="2">
+                      <div style="{{ seg.style }}"></div>
+                    </sc-for>
+                  </div>
+                  <div style="font-size: 13px; color: #4B5A52">{{ b.label }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </section>
+
+        <section aria-label="Detalle por mes" style="flex: 2 1 340px; min-width: 0">
+          <h2 style="margin: 0 0 8px 0; font-size: 15px; font-weight: 600">Por mes</h2>
+          <div style="background: #FFFFFF; border-radius: 18px; overflow: hidden">
+            <sc-for list="{{ rows }}" as="row" hint-placeholder-count="6">
+              <div style="border-top: {{ row.divider }}; padding: 0 16px">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px">
+                  <span style="font-size: 15px; font-weight: 500">{{ row.month }}</span>
+                  <span style="font-size: 15px; font-weight: 600">{{ row.amount }}</span>
+                </div>
+                <sc-if value="{{ row.hasDetail }}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; flex-direction: column; gap: 10px; padding: 0 0 14px 0">
+                    <sc-for list="{{ row.detail }}" as="d" hint-placeholder-count="2">
+                      <div style="display: flex; align-items: center; gap: 10px; font-size: 14px">
+                        <span style="{{ d.dotStyle }}" aria-hidden="true"></span>
+                        <span style="flex: 1; min-width: 0; color: #33433A">{{ d.name }}</span>
+                        <span style="color: #4B5A52; font-size: 13px">{{ d.date }}</span>
+                        <span style="{{ d.amountStyle }}">{{ d.amount }}</span>
+                      </div>
+                    </sc-for>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { kind: 'pagos', range: '6m', selected: ['gas', 'luz'] };
+  }
+  renderVals() {
+    const fmt = (n) => '$' + Math.round(n).toLocaleString('es-CL');
+    const months = ['jun', 'jul', 'ago', 'sep', 'oct', 'nov'];
+    const names = ['Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre'];
+    const services = [
+      { id: 'agua', name: 'Agua', color: '#1D4ED8', tint: '#E1E9FB', paid: [17200, 18900, 17650, 19100, 18300, 18000] },
+      { id: 'arriendo', name: 'Arriendo', color: '#B4460A', tint: '#FBE9DD', paid: [450000, 450000, 450000, 450000, 450000, 450000] },
+      { id: 'gas', name: 'Gas', color: '#B0175A', tint: '#F9E1EB', paid: [21800, 24300, 22100, 23900, 22650, null] },
+      { id: 'internet', name: 'Internet', color: '#6532C9', tint: '#ECE5FA', paid: [24990, 24990, 24990, 24990, 24990, null] },
+      { id: 'luz', name: 'Luz', color: '#8A5A00', tint: '#F8EDD2', paid: [36400, 39800, 35900, 41200, 38700, 38000] },
+      { id: 'telefono', name: 'Teléfono', color: '#0F6E66', tint: '#DDF1EE', paid: [15990, 15990, 15990, 15990, 15990, null] },
+      { id: 'transporte', name: 'Transporte', color: '#47710E', tint: '#E8F0DA', paid: [42100, 46800, 41500, 44900, 43200, null] }
+    ];
+    const ingresos = [1450000, 1450000, 1450000, 1450000, 1450000, 1630000];
+    const isPagos = this.state.kind === 'pagos';
+    const sel = this.state.selected;
+    const active = sel.length ? services.filter((s) => sel.includes(s.id)) : services;
+    const toggle = (id) => this.setState({ selected: sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id] });
+    const clear = () => this.setState({ selected: [] });
+    const totals = isPagos ? months.map((_, i) => active.reduce((a, s) => a + (s.paid[i] || 0), 0)) : ingresos;
+    const max = Math.max(...totals, 1);
+    const avg = totals.slice(0, 5).reduce((a, n) => a + n, 0) / 5;
+    const payDay = (si, mi) => ((mi * 3 + si * 2) % 9) + 1;
+    const tabStyle = (on) => 'height: 38px; border: 0; border-radius: 11px; font: inherit; font-size: 15px; cursor: pointer; ' +
+      (on ? 'background: #FFFFFF; color: #16231C; font-weight: 600; box-shadow: 0 1px 2px rgba(22,35,28,0.12)' : 'background: transparent; color: #4B5A52; font-weight: 500');
+    const chipStyle = (on) => 'height: 36px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 14px; cursor: pointer; ' +
+      (on ? 'background: #16231C; color: #FFFFFF; border: 1px solid #16231C; font-weight: 600' : 'background: #FFFFFF; color: #16231C; border: 1px solid #D5DCD7; font-weight: 500');
+    const pillStyle = (on, s) => 'height: 36px; padding: 0 12px; border-radius: 999px; font: inherit; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; color: #16231C; ' +
+      (on ? 'background: ' + s.tint + '; border: 1.5px solid ' + s.color + '; font-weight: 600' : 'background: #FFFFFF; border: 1px solid #D5DCD7; font-weight: 500');
+    const dot = (color, size) => 'width: ' + size + 'px; height: ' + size + 'px; border-radius: 999px; flex-shrink: 0; background: ' + color;
+    const selectedNames = active.map((s) => s.name);
+    const joinNames = (xs) => xs.length <= 1 ? xs.join('') : xs.slice(0, -1).join(', ') + ' y ' + xs[xs.length - 1];
+    const short = (n) => n >= 1000000 ? '$' + (n / 1000000).toFixed(1).replace('.', ',') + 'M' : '$' + Math.round(n / 1000) + 'k';
+    const rows = months.map((_, i) => {
+      const detail = sel.length ? active.map((s, si) => {
+        const v = s.paid[i];
+        return {
+          name: s.name, dotStyle: dot(s.color, 8),
+          date: v == null ? '' : 'pagado ' + payDay(si, i) + ' ' + months[i],
+          amount: v == null ? 'Pendiente' : fmt(v),
+          amountStyle: 'width: 92px; text-align: right; font-weight: 600; color: ' + (v == null ? '#A3510B' : '#16231C')
+        };
+      }) : [];
+      return { month: names[i] + ' 2026', amount: fmt(totals[i]), hasDetail: detail.length > 0, detail };
+    }).reverse().map((row, i) => ({ ...row, divider: i === 0 ? '0' : '1px solid #E3E8E4' }));
+    return {
+      isPagos,
+      kinds: [
+        { label: 'Pagos', selected: isPagos, style: tabStyle(isPagos), pick: () => this.setState({ kind: 'pagos' }) },
+        { label: 'Ingresos', selected: !isPagos, style: tabStyle(!isPagos), pick: () => this.setState({ kind: 'ingresos' }) }
+      ],
+      ranges: [['6m', '6 meses'], ['12m', '12 meses'], ['anio', 'Este año']].map(([id, label]) => ({
+        label, selected: this.state.range === id, style: chipStyle(this.state.range === id), pick: () => this.setState({ range: id })
+      })),
+      filterLabel: sel.length ? sel.length + ' de ' + services.length + ' cuentas' : 'Filtrar por cuenta',
+      hasSelection: sel.length > 0,
+      allSelected: sel.length === 0,
+      allStyle: chipStyle(sel.length === 0),
+      clear,
+      chips: services.map((s) => ({
+        name: s.name, selected: sel.includes(s.id), toggle: () => toggle(s.id),
+        style: pillStyle(sel.includes(s.id), s), dotStyle: dot(s.color, 10)
+      })),
+      avgLabel: !isPagos ? 'Recibes en promedio al mes'
+        : sel.length ? 'Promedio mensual de ' + joinNames(selectedNames) : 'Pagas en promedio al mes',
+      avg: fmt(avg),
+      chartLabel: (isPagos ? 'Pagos de ' + (sel.length ? joinNames(selectedNames) : 'todas las cuentas') : 'Ingresos') + ', junio a noviembre',
+      bars: months.map((m, i) => {
+        const h = Math.round((totals[i] / max) * 200);
+        const segs = isPagos
+          ? active.filter((s) => s.paid[i]).map((s) => ({ style: 'width: 100%; flex: ' + s.paid[i] + ' 0 0; min-height: 2px; background: ' + s.color }))
+          : [{ style: 'width: 100%; flex: 1 0 0; background: #1E7A4B' }];
+        return {
+          label: m, value: short(totals[i]), segs,
+          stackStyle: 'width: 100%; max-width: 56px; height: ' + Math.max(h, 2) + 'px; display: flex; flex-direction: column-reverse; gap: 1px; border-radius: 10px 10px 4px 4px; overflow: hidden; opacity: ' + (i === 5 ? 1 : 0.8)
+        };
+      }),
+      rows
+    };
+  }
+}
+</script>
+</body>
+</html>
