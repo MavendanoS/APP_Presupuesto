@@ -1,244 +1,837 @@
-/* Estilos Globales - APP Presupuesto */
+/* Estilos Globales - APP Presupuesto (v4.1: rediseño, ver docs/ui-redesign/PROPUESTA.md) */
 
-// Variables y Mixins
 @import 'scss/variables';
 @import 'scss/mixins';
 
-// Reset y Base
-* {
-  margin: 0;
-  padding: 0;
+// ---------------------------------------------------------------------------
+// Tokens de diseño
+// ---------------------------------------------------------------------------
+:root {
+  // Color
+  --bg: #F2F4F1;
+  --ink: #16231C;
+  --ink-hover: #24382D;
+  --ink-active: #0D1711;
+  --text-2: #4B5A52;
+  --body-2: #33433A;
+  --muted: #5D6B63;
+  --line: #E3E8E4;
+  --line-strong: #D5DCD7;
+  --track: #EEF1EE;
+  --surface: #FFFFFF;
+  --paid: #1E7A4B;
+  --paid-strong: #15603A;
+  --paid-tint: #E4F1E9;
+  --pending: #A3510B;
+  --pending-tint: #FBEBDD;
+  --danger: #B3261E;
+  --danger-tint: #FBE9E7;
+  --veil: rgba(22, 35, 28, 0.38);
+  --on-ink-2: #C9D3CD;
+
+  // Radios
+  --radius-sm: 12px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+
+  // Movimiento
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  // Tipografía
+  --font: 'Onest', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  // Layout
+  --tabbar-h: 76px;
+  --sidenav-w: 240px;
+
+  // Bootstrap: alinear sus variables con los tokens
+  --bs-body-font-family: var(--font);
+  --bs-body-bg: var(--bg);
+  --bs-body-color: var(--ink);
+  --bs-emphasis-color: var(--ink);
+  --bs-secondary-color: var(--text-2);
+  --bs-border-color: var(--line-strong);
+  --bs-border-radius: var(--radius-sm);
+  --bs-border-radius-lg: var(--radius-lg);
+  --bs-primary-rgb: 22, 35, 28;
+  --bs-success-rgb: 30, 122, 75;
+  --bs-danger-rgb: 179, 38, 30;
+  --bs-warning-rgb: 163, 81, 11;
+  --bs-link-color: var(--paid);
+  --bs-link-color-rgb: 30, 122, 75;
+  --bs-link-hover-color: var(--paid-strong);
+  --bs-link-hover-color-rgb: 21, 96, 58;
+  --bs-focus-ring-color: rgba(22, 35, 28, 0.2);
+}
+
+// ---------------------------------------------------------------------------
+// Base
+// ---------------------------------------------------------------------------
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 html,
 body {
-  height: 100%;
-  font-family: $font-family;
-  font-size: $font-size-base;
-  color: $text-color;
-  background-color: $body-bg;
+  min-height: 100%;
+  font-family: var(--font);
+  color: var(--ink);
+  background-color: var(--bg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
 }
 
-// Links
 a {
-  color: $primary;
+  color: var(--paid);
   text-decoration: none;
-  @include transition(color);
+}
 
-  &:hover {
-    color: #4338CA;
-    text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  a:hover {
+    color: var(--paid-strong);
   }
 }
 
-// Botones personalizados
-.btn-payment {
-  background-color: $payment-color;
-  border-color: $payment-color;
-  color: white;
+// Foco visible y consistente en toda la app
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
 
-  &:hover {
-    background-color: darken($payment-color, 10%);
-    border-color: darken($payment-color, 10%);
+// Cifras tabulares para montos
+.amount,
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+// Botón con respuesta al presionar (Emil Kowalski: scale 0.97, 160ms)
+.press {
+  transition: transform 160ms var(--ease-out);
+
+  &:active:not(:disabled) {
+    transform: scale(0.97);
   }
 }
 
-.btn-purchase {
-  background-color: $purchase-color;
-  border-color: $purchase-color;
-  color: white;
+// ---------------------------------------------------------------------------
+// Bloques de UI compartidos por las pantallas nuevas
+// ---------------------------------------------------------------------------
+.page {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 14px 0 24px 0;
+  font-variant-numeric: tabular-nums;
 
-  &:hover {
-    background-color: darken($purchase-color, 10%);
-    border-color: darken($purchase-color, 10%);
+  &--wide {
+    max-width: 1040px;
+  }
+
+  @media (min-width: 768px) {
+    padding: 28px clamp(16px, 4vw, 48px) 40px;
   }
 }
 
-.btn-small-expense {
-  background-color: $small-expense-color;
-  border-color: $small-expense-color;
-  color: white;
+.page-title {
+  margin: 0;
+  padding: 8px 24px 14px;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 
-  &:hover {
-    background-color: darken($small-expense-color, 10%);
-    border-color: darken($small-expense-color, 10%);
+  @media (min-width: 768px) {
+    padding: 0 0 18px;
   }
 }
 
-// Utilidades responsivas
-.card-responsive {
-  @include card;
-}
-
-.grid-responsive {
-  @include grid(1, 2, 3);
-}
-
-// Formato de moneda chilena
-.clp-amount {
+.group-title {
+  margin: 0;
+  padding: 24px 24px 8px;
+  font-size: 15px;
   font-weight: 600;
 
-  &.positive {
-    color: $success;
-  }
-
-  &.negative {
-    color: $danger;
+  @media (min-width: 768px) {
+    padding: 24px 2px 8px;
   }
 }
 
-// Badges por tipo de gasto
-.badge-payment {
-  background-color: $payment-color;
-}
+.surface {
+  margin: 0 16px;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
 
-.badge-purchase {
-  background-color: $purchase-color;
-}
-
-.badge-small-expense {
-  background-color: $small-expense-color;
-}
-
-// Mobile adjustments
-@include respond-to('xs') {
-  .hide-on-mobile {
-    display: none !important;
+  @media (min-width: 768px) {
+    margin: 0;
   }
 }
 
-@include from($breakpoint-md) {
-  .show-only-mobile {
-    display: none !important;
+.muted-note {
+  margin: 0;
+  padding: 8px 24px 0;
+  font-size: 13px;
+  color: var(--text-2);
+
+  @media (min-width: 768px) {
+    padding: 8px 2px 0;
   }
 }
 
-// Print styles
-@media print {
-  .no-print {
-    display: none !important;
+.empty-card {
+  margin: 16px 16px 0;
+  padding: 20px;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  font-size: 15px;
+  color: var(--text-2);
+
+  @media (min-width: 768px) {
+    margin: 16px 0 0;
   }
 }
 
-// FINTECH PREMIUM STYLES
+.icon-tile {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 19px;
+  line-height: 1;
+}
 
-// Escala tipográfica
-.text-xs { font-size: 0.75rem; }
-.text-sm { font-size: 0.875rem; }
-.text-base { font-size: 1rem; }
-.text-lg { font-size: 1.125rem; }
-.text-xl { font-size: 1.25rem; }
-.text-2xl { font-size: 1.5rem; }
-.text-3xl { font-size: 1.875rem; }
+// Hero: número principal de la pantalla (Te falta pagar / Recibiste este mes)
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 24px 20px;
 
-// Cards modernas
-.card-modern {
-  background: white;
-  border: 1px solid $gray-200;
-  border-radius: 16px;
-  @include shadow-sm;
-  transition: all 0.2s ease;
+  @media (min-width: 768px) {
+    padding: 0;
+  }
 
-  &:hover {
-    @include shadow-md;
+  &__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    margin: -10px -10px -10px 0;
+  }
+
+  &__label,
+  &__meta {
+    font-size: 15px;
+    color: var(--text-2);
+  }
+
+  &__value {
+    font-size: 46px;
+    line-height: 1.05;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
   }
 }
 
-.glass-card {
-  @include glass-card;
-}
+// Botones propios (pantallas nuevas)
+.ui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid transparent;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease, border-color 160ms ease;
 
-// Transiciones globales suaves
-* {
-  transition-duration: 0.2s;
-  transition-timing-function: ease;
-}
-
-// Animaciones
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes shimmer {
-  0% { background-position: -1000px 0; }
-  100% { background-position: 1000px 0; }
-}
-
-.fade-in {
-  animation: fadeIn 0.3s ease;
-}
-
-// Form Controls Premium
-.form-control,
-.form-select {
-  border: 1px solid $gray-200;
-  border-radius: 8px;
-  padding: 0.75rem 1rem;
-  font-size: 0.9375rem;
-  transition: all 0.2s ease;
-  color: $gray-900;
-
-  &:focus {
-    border-color: $primary;
-    box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
-    outline: none;
+  &:active:not(:disabled) {
+    transform: scale(0.97);
   }
 
-  &::placeholder {
-    color: $gray-400;
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 
-  &.is-invalid {
-    border-color: $danger;
+  &--primary {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #FFFFFF;
+  }
 
-    &:focus {
-      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
+  &--outline {
+    background: var(--surface);
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  &--ghost {
+    background: transparent;
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  &--danger {
+    background: transparent;
+    color: var(--danger);
+  }
+
+  &--link {
+    background: transparent;
+    color: var(--paid);
+    padding: 0 10px;
+  }
+
+  &--block {
+    width: 100%;
+  }
+
+  &--lg {
+    min-height: 54px;
+    border-radius: var(--radius-md);
+    font-size: 16px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ui-btn--primary:hover:not(:disabled) {
+    background: var(--ink-hover);
+    border-color: var(--ink-hover);
+    color: #FFFFFF;
+  }
+
+  .ui-btn--outline:hover:not(:disabled),
+  .ui-btn--ghost:hover:not(:disabled) {
+    background: var(--bg);
+    color: var(--ink);
+  }
+
+  .ui-btn--danger:hover:not(:disabled) {
+    background: var(--danger-tint);
+    color: var(--danger);
+  }
+
+  .ui-btn--link:hover:not(:disabled) {
+    color: var(--paid-strong);
+  }
+}
+
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease;
+
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  &--muted {
+    color: var(--muted);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .icon-btn:hover:not(:disabled) {
+    background: var(--line);
+  }
+}
+
+// Control segmentado (Pagos | Ingresos, pestañas del perfil)
+.segmented {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 4px;
+  padding: 4px;
+  background: var(--line);
+  border-radius: var(--radius-md);
+
+  &__btn {
+    min-height: 40px;
+    border: 0;
+    border-radius: 11px;
+    background: transparent;
+    color: var(--text-2);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 160ms var(--ease-out);
+
+    &:active {
+      transform: scale(0.97);
+    }
+
+    &[aria-selected='true'],
+    &.is-active {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(22, 35, 28, 0.12);
     }
   }
 }
 
-.form-label {
-  color: $gray-700;
+// Chips (rangos y filtros)
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
   font-weight: 500;
-  font-size: 0.875rem;
+  cursor: pointer;
+  transition: transform 160ms var(--ease-out);
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  &[aria-pressed='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #FFFFFF;
+    font-weight: 600;
+  }
+}
+
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+// Buscador
+.search {
+  position: relative;
+
+  &__icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--muted);
+  }
+
+  &__input {
+    width: 100%;
+    height: 44px;
+    padding: 0 14px 0 44px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    font: inherit;
+    font-size: 16px;
+    color: var(--ink);
+
+    &::placeholder {
+      color: var(--muted);
+    }
+  }
+}
+
+// Campo de monto ($ 123.456)
+.amount-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  padding: 0 16px;
+  height: 56px;
+
+  &:focus-within {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  &__symbol {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+
+  &__input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  &--sm {
+    height: 44px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    gap: 4px;
+
+    .amount-field__symbol,
+    .amount-field__input {
+      font-size: 15px;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Bootstrap: ajustes para que formularios y páginas secundarias usen los tokens
+// ---------------------------------------------------------------------------
+.btn {
+  --bs-btn-font-weight: 600;
+  --bs-btn-border-radius: var(--radius-sm);
+  --bs-btn-padding-x: 1rem;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  &:focus-visible {
+    box-shadow: none;
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+}
+
+.btn-primary {
+  --bs-btn-color: #FFFFFF;
+  --bs-btn-bg: var(--ink);
+  --bs-btn-border-color: var(--ink);
+  --bs-btn-hover-color: #FFFFFF;
+  --bs-btn-hover-bg: var(--ink);
+  --bs-btn-hover-border-color: var(--ink);
+  --bs-btn-active-color: #FFFFFF;
+  --bs-btn-active-bg: var(--ink-active);
+  --bs-btn-active-border-color: var(--ink-active);
+  --bs-btn-disabled-color: #FFFFFF;
+  --bs-btn-disabled-bg: var(--ink);
+  --bs-btn-disabled-border-color: var(--ink);
+}
+
+.btn-success {
+  --bs-btn-color: #FFFFFF;
+  --bs-btn-bg: var(--paid);
+  --bs-btn-border-color: var(--paid);
+  --bs-btn-hover-color: #FFFFFF;
+  --bs-btn-hover-bg: var(--paid);
+  --bs-btn-hover-border-color: var(--paid);
+  --bs-btn-active-color: #FFFFFF;
+  --bs-btn-active-bg: var(--paid-strong);
+  --bs-btn-active-border-color: var(--paid-strong);
+  --bs-btn-disabled-bg: var(--paid);
+  --bs-btn-disabled-border-color: var(--paid);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--ink);
+  --bs-btn-border-color: var(--ink);
+  --bs-btn-hover-color: var(--ink);
+  --bs-btn-hover-bg: transparent;
+  --bs-btn-hover-border-color: var(--ink);
+  --bs-btn-active-color: var(--ink);
+  --bs-btn-active-bg: var(--line);
+  --bs-btn-active-border-color: var(--ink);
+  --bs-btn-disabled-color: var(--ink);
+  --bs-btn-disabled-border-color: var(--ink);
+  border-width: 1.5px;
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--ink);
+  --bs-btn-border-color: var(--line-strong);
+  --bs-btn-hover-color: var(--ink);
+  --bs-btn-hover-bg: transparent;
+  --bs-btn-hover-border-color: var(--line-strong);
+  --bs-btn-active-color: var(--ink);
+  --bs-btn-active-bg: var(--line);
+  --bs-btn-active-border-color: var(--line-strong);
+  --bs-btn-disabled-color: var(--muted);
+  --bs-btn-disabled-border-color: var(--line);
+}
+
+.btn-outline-danger {
+  --bs-btn-color: var(--danger);
+  --bs-btn-border-color: var(--danger);
+  --bs-btn-hover-color: var(--danger);
+  --bs-btn-hover-bg: transparent;
+  --bs-btn-hover-border-color: var(--danger);
+  --bs-btn-active-color: #FFFFFF;
+  --bs-btn-active-bg: var(--danger);
+  --bs-btn-active-border-color: var(--danger);
+}
+
+.btn-danger {
+  --bs-btn-bg: var(--danger);
+  --bs-btn-border-color: var(--danger);
+  --bs-btn-hover-bg: var(--danger);
+  --bs-btn-hover-border-color: var(--danger);
+  --bs-btn-active-bg: #8C1D18;
+  --bs-btn-active-border-color: #8C1D18;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary {
+    --bs-btn-hover-bg: var(--ink-hover);
+    --bs-btn-hover-border-color: var(--ink-hover);
+  }
+
+  .btn-success {
+    --bs-btn-hover-bg: var(--paid-strong);
+    --bs-btn-hover-border-color: var(--paid-strong);
+  }
+
+  .btn-outline-primary,
+  .btn-outline-secondary {
+    --bs-btn-hover-bg: var(--bg);
+  }
+
+  .btn-outline-danger {
+    --bs-btn-hover-bg: var(--danger-tint);
+  }
+
+  .btn-danger {
+    --bs-btn-hover-bg: #8C1D18;
+    --bs-btn-hover-border-color: #8C1D18;
+  }
+}
+
+.btn-close {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background-size: 0.75rem;
+}
+
+.form-control,
+.form-select {
+  min-height: 48px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  color: var(--ink);
+  font-size: 16px; // evita el zoom automático de iOS
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+
+  &:focus {
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px rgba(22, 35, 28, 0.15);
+    outline: none;
+  }
+
+  &::placeholder {
+    color: var(--muted);
+  }
+
+  &.is-invalid {
+    border-color: var(--danger);
+
+    &:focus {
+      box-shadow: 0 0 0 3px rgba(179, 38, 30, 0.15);
+    }
+  }
+}
+
+.form-control-color {
+  min-height: 48px;
+  width: 64px;
+  padding: 6px;
+}
+
+.input-group {
+  > .form-control:focus {
+    z-index: 3;
+  }
+
+  .input-group-text {
+    background: var(--bg);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    color: var(--text-2);
+    font-weight: 600;
+  }
+}
+
+.form-label {
+  color: var(--body-2);
+  font-weight: 500;
+  font-size: 14px;
   margin-bottom: 0.5rem;
+}
+
+.form-text,
+.text-muted {
+  color: var(--text-2) !important;
+}
+
+.invalid-feedback {
+  color: var(--danger);
+  font-size: 0.875rem;
 }
 
 .form-check-input {
   width: 1.25rem;
   height: 1.25rem;
-  border: 2px solid $gray-200;
+  border: 1.5px solid var(--line-strong);
 
   &:checked {
-    background-color: $primary;
-    border-color: $primary;
+    background-color: var(--paid);
+    border-color: var(--paid);
   }
 
   &:focus {
-    box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px rgba(22, 35, 28, 0.15);
   }
 }
 
-.input-group-text {
-  background: $gray-50;
-  border: 1px solid $gray-200;
-  color: $gray-500;
-  font-weight: 500;
+.form-switch .form-check-input {
+  width: 2.75rem;
+  height: 1.5rem;
 }
 
-.invalid-feedback {
-  color: $danger;
-  font-size: 0.875rem;
-  margin-top: 0.375rem;
+.card {
+  --bs-card-border-color: transparent;
+  --bs-card-border-radius: var(--radius-lg);
+  --bs-card-inner-border-radius: var(--radius-lg);
+  --bs-card-bg: var(--surface);
 }
 
-// Radio buttons custom
-.btn-check:checked + .btn-outline-primary {
-  background: $primary;
-  border-color: $primary;
-  color: white;
+.alert {
+  --bs-alert-border-radius: var(--radius-md);
+  border: 0;
+}
+
+.alert-danger {
+  --bs-alert-bg: var(--danger-tint);
+  --bs-alert-color: #8C1D18;
+}
+
+.alert-success {
+  --bs-alert-bg: var(--paid-tint);
+  --bs-alert-color: var(--paid-strong);
+}
+
+.alert-warning {
+  --bs-alert-bg: var(--pending-tint);
+  --bs-alert-color: #7A3D08;
+}
+
+.alert-info {
+  --bs-alert-bg: var(--line);
+  --bs-alert-color: var(--ink);
+}
+
+.spinner-border {
+  color: var(--ink);
+}
+
+// Cabecera común de formularios secundarios (servicio, ingreso, perfil)
+.form-page {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 8px 16px 32px;
+
+  @media (min-width: 768px) {
+    padding: 28px 24px 40px;
+  }
+
+  &__back {
+    margin-left: -10px;
+    margin-bottom: 4px;
+  }
+
+  &__title {
+    margin: 0 0 16px;
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  &__card {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+
+    @media (min-width: 768px) {
+      padding: 28px;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Movimiento reducido: solo se mantienen los fundidos
+// ---------------------------------------------------------------------------
+@media (prefers-reduced-motion: reduce) {
+  .press:active,
+  .ui-btn:active,
+  .icon-btn:active,
+  .btn:active,
+  .chip:active,
+  .segmented__btn:active {
+    transform: none !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
 }

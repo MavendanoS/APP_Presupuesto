@@ -11,7 +11,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
       <i class="bi bi-exclamation-triangle-fill me-2"></i>
       <strong>{{ 'common.error' | transloco }}:</strong> {{ message }}
       @if (dismissible) {
-        <button type="button" class="btn-close" (click)="onDismiss()"></button>
+        <button type="button" class="btn-close" (click)="onDismiss()" [attr.aria-label]="'common.close' | transloco"></button>
       }
     </div>
   `,

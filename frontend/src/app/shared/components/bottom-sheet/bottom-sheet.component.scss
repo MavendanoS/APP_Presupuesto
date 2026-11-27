@@ -1,0 +1,70 @@
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 1040;
+  background: var(--veil);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms ease;
+
+  &.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1050;
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(100dvh - 24px);
+  margin: 0 auto;
+  overflow-y: auto;
+  padding: 10px 20px calc(28px + env(safe-area-inset-bottom, 0px));
+  background: var(--surface);
+  border-radius: 24px 24px 0 0;
+  transform: translateY(105%);
+  visibility: hidden;
+  // Al cerrar, la visibilidad cambia cuando termina el desplazamiento
+  transition: transform 300ms var(--ease-drawer), visibility 0s linear 300ms;
+
+  &.is-open {
+    transform: translateY(0);
+    visibility: visible;
+    transition: transform 300ms var(--ease-drawer), visibility 0s;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  &__handle {
+    width: 40px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--line-strong);
+    margin: 0 auto 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .veil {
+    transition: opacity 150ms ease;
+  }
+
+  .sheet {
+    transform: none;
+    opacity: 0;
+    transition: opacity 150ms ease, visibility 0s linear 150ms;
+
+    &.is-open {
+      transform: none;
+      opacity: 1;
+      transition: opacity 150ms ease, visibility 0s;
+    }
+  }
+}

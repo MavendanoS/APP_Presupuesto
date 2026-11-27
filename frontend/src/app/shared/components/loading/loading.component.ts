@@ -33,7 +33,7 @@ import { CommonModule } from '@angular/common';
       }
 
       p {
-        color: #6c757d;
+        color: var(--text-2);
         font-size: 0.875rem;
       }
     }
