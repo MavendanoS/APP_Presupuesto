@@ -1,56 +1,47 @@
-<div class="profile-container">
-  <div class="container py-4">
-    <div class="row justify-content-center">
-      <div class="col-12 col-lg-8">
-        <!-- Header -->
-        <div class="profile-header mb-4">
-          <h2>
-            <i class="bi bi-person-circle me-2"></i>
-            {{ 'profile.title' | transloco }}
-          </h2>
-          <p class="text-muted">{{ 'profile.subtitle' | transloco }}</p>
-        </div>
+<div class="form-page profile-page">
+  <a routerLink="/settings" class="ui-btn ui-btn--ghost form-page__back">
+    <i class="bi bi-chevron-left" aria-hidden="true"></i>{{ 'settings.title' | transloco }}
+  </a>
+  <h1 class="form-page__title">{{ 'profile.title' | transloco }}</h1>
+  <p class="profile-page__subtitle">{{ 'profile.subtitle' | transloco }}</p>
 
         <!-- Tabs -->
-        <ul class="nav nav-tabs mb-4">
-          <li class="nav-item">
-            <button
-              class="nav-link"
-              [class.active]="activeTab() === 'profile'"
-              (click)="changeTab('profile')"
-            >
-              <i class="bi bi-person me-1"></i>
-              {{ 'profile.personalInfo' | transloco }}
-            </button>
-          </li>
-          <li class="nav-item">
-            <button
-              class="nav-link"
-              [class.active]="activeTab() === 'preferences'"
-              (click)="changeTab('preferences')"
-            >
-              <i class="bi bi-gear me-1"></i>
-              {{ 'profile.preferences' | transloco }}
-            </button>
-          </li>
-          <li class="nav-item">
-            <button
-              class="nav-link"
-              [class.active]="activeTab() === 'password'"
-              (click)="changeTab('password')"
-            >
-              <i class="bi bi-shield-lock me-1"></i>
-              {{ 'profile.security' | transloco }}
-            </button>
-          </li>
-        </ul>
+        <div class="segmented profile-page__tabs" role="tablist" [attr.aria-label]="'profile.title' | transloco">
+          <button
+            type="button"
+            role="tab"
+            class="segmented__btn"
+            [attr.aria-selected]="activeTab() === 'profile'"
+            (click)="changeTab('profile')"
+          >
+            {{ 'profile.personalInfo' | transloco }}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="segmented__btn"
+            [attr.aria-selected]="activeTab() === 'preferences'"
+            (click)="changeTab('preferences')"
+          >
+            {{ 'profile.preferences' | transloco }}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="segmented__btn"
+            [attr.aria-selected]="activeTab() === 'password'"
+            (click)="changeTab('password')"
+          >
+            {{ 'profile.security' | transloco }}
+          </button>
+        </div>
 
         <!-- Messages -->
         @if (success()) {
           <div class="alert alert-success alert-dismissible fade show">
             <i class="bi bi-check-circle me-2"></i>
             {{ success() }}
-            <button type="button" class="btn-close" (click)="success.set(null)"></button>
+            <button type="button" class="btn-close" (click)="success.set(null)" [attr.aria-label]="'common.close' | transloco"></button>
           </div>
         }
 
@@ -58,24 +49,22 @@
           <div class="alert alert-danger alert-dismissible fade show">
             <i class="bi bi-exclamation-triangle me-2"></i>
             {{ error() }}
-            <button type="button" class="btn-close" (click)="error.set(null)"></button>
+            <button type="button" class="btn-close" (click)="error.set(null)" [attr.aria-label]="'common.close' | transloco"></button>
           </div>
         }
 
         <!-- Profile Tab Content -->
         @if (activeTab() === 'profile') {
-          <div class="card profile-card">
-            <div class="card-body">
-              <h5 class="card-title mb-4">
-                <i class="bi bi-info-circle me-2"></i>
+          <div class="form-page__card">
+            <div>
+              <h2 class="profile-page__card-title">
                 {{ 'profile.personalData' | transloco }}
-              </h5>
+              </h2>
 
               <form [formGroup]="profileForm" (ngSubmit)="onSubmitProfile()">
                 <!-- Name Field -->
                 <div class="mb-3">
                   <label for="name" class="form-label">
-                    <i class="bi bi-person me-1"></i>
                     {{ 'profile.name' | transloco }}
                   </label>
                   <input
@@ -101,7 +90,6 @@
                 <!-- Email Field -->
                 <div class="mb-4">
                   <label for="email" class="form-label">
-                    <i class="bi bi-envelope me-1"></i>
                     {{ 'profile.email' | transloco }}
                   </label>
                   <input
@@ -123,7 +111,6 @@
                     </div>
                   }
                   <div class="form-text">
-                    <i class="bi bi-info-circle me-1"></i>
                     {{ 'profile.emailHint' | transloco }}
                   </div>
                 </div>
@@ -132,7 +119,6 @@
                 @if (emailChanged()) {
                   <div class="mb-4">
                     <label for="profileCurrentPassword" class="form-label">
-                      <i class="bi bi-key me-1"></i>
                       {{ 'profile.currentPassword' | transloco }}
                     </label>
                     <input
@@ -149,7 +135,6 @@
                       </div>
                     }
                     <div class="form-text">
-                      <i class="bi bi-info-circle me-1"></i>
                       {{ 'profile.emailChangePasswordHint' | transloco }}
                     </div>
                   </div>
@@ -163,16 +148,14 @@
                     [disabled]="profileForm.invalid || loading()"
                   >
                     @if (loading()) {
-                      <span class="spinner-border spinner-border-sm me-2"></span>
+                      <span class="spinner-border spinner-border-sm text-white" aria-hidden="true"></span>
                       {{ 'common.saving' | transloco }}
                     } @else {
-                      <i class="bi bi-save me-2"></i>
-                      {{ 'profile.saveChanges' | transloco }}
+                                            {{ 'profile.saveChanges' | transloco }}
                     }
                   </button>
-                  <a routerLink="/dashboard" class="btn btn-outline-secondary">
-                    <i class="bi bi-x-circle me-2"></i>
-                    {{ 'common.cancel' | transloco }}
+                  <a routerLink="/settings" class="btn btn-outline-secondary">
+                                        {{ 'common.cancel' | transloco }}
                   </a>
                 </div>
               </form>
@@ -182,18 +165,16 @@
 
         <!-- Preferences Tab Content -->
         @if (activeTab() === 'preferences') {
-          <div class="card profile-card">
-            <div class="card-body">
-              <h5 class="card-title mb-4">
-                <i class="bi bi-gear me-2"></i>
+          <div class="form-page__card">
+            <div>
+              <h2 class="profile-page__card-title">
                 {{ 'profile.preferences' | transloco }}
-              </h5>
+              </h2>
 
               <form [formGroup]="preferencesForm" (ngSubmit)="onSubmitPreferences()">
                 <!-- Language Field -->
                 <div class="mb-3">
                   <label for="language" class="form-label">
-                    <i class="bi bi-translate me-1"></i>
                     {{ 'profile.language' | transloco }}
                   </label>
                   <select
@@ -206,7 +187,6 @@
                     <option value="en">{{ 'profile.english' | transloco }}</option>
                   </select>
                   <div class="form-text">
-                    <i class="bi bi-info-circle me-1"></i>
                     {{ 'profile.languageHint' | transloco }}
                   </div>
                 </div>
@@ -214,7 +194,6 @@
                 <!-- Currency Field -->
                 <div class="mb-4">
                   <label for="currency" class="form-label">
-                    <i class="bi bi-currency-exchange me-1"></i>
                     {{ 'profile.currency' | transloco }}
                   </label>
                   <select
@@ -236,16 +215,14 @@
                     [disabled]="preferencesForm.invalid || loading()"
                   >
                     @if (loading()) {
-                      <span class="spinner-border spinner-border-sm me-2"></span>
+                      <span class="spinner-border spinner-border-sm text-white" aria-hidden="true"></span>
                       {{ 'common.loading' | transloco }}
                     } @else {
-                      <i class="bi bi-save me-2"></i>
-                      {{ 'common.save' | transloco }}
+                                            {{ 'common.save' | transloco }}
                     }
                   </button>
-                  <a routerLink="/dashboard" class="btn btn-outline-secondary">
-                    <i class="bi bi-x-circle me-2"></i>
-                    {{ 'common.cancel' | transloco }}
+                  <a routerLink="/settings" class="btn btn-outline-secondary">
+                                        {{ 'common.cancel' | transloco }}
                   </a>
                 </div>
               </form>
@@ -255,18 +232,16 @@
 
         <!-- Password Tab Content -->
         @if (activeTab() === 'password') {
-          <div class="card profile-card">
-            <div class="card-body">
-              <h5 class="card-title mb-4">
-                <i class="bi bi-shield-lock me-2"></i>
+          <div class="form-page__card">
+            <div>
+              <h2 class="profile-page__card-title">
                 {{ 'profile.updatePassword' | transloco }}
-              </h5>
+              </h2>
 
               <form [formGroup]="passwordForm" (ngSubmit)="onSubmitPassword()">
                 <!-- Current Password -->
                 <div class="mb-3">
                   <label for="currentPassword" class="form-label">
-                    <i class="bi bi-key me-1"></i>
                     {{ 'profile.currentPassword' | transloco }}
                   </label>
                   <div class="input-group">
@@ -281,7 +256,7 @@
                     <button
                       class="btn btn-outline-secondary"
                       type="button"
-                      (click)="togglePasswordVisibility('current')"
+                      (click)="togglePasswordVisibility('current')" [attr.aria-label]="'profile.togglePasswordVisibility' | transloco"
                     >
                       <i [class]="showCurrentPassword() ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
                     </button>
@@ -296,7 +271,6 @@
                 <!-- New Password -->
                 <div class="mb-3">
                   <label for="newPassword" class="form-label">
-                    <i class="bi bi-lock me-1"></i>
                     {{ 'profile.newPassword' | transloco }}
                   </label>
                   <div class="input-group">
@@ -311,7 +285,7 @@
                     <button
                       class="btn btn-outline-secondary"
                       type="button"
-                      (click)="togglePasswordVisibility('new')"
+                      (click)="togglePasswordVisibility('new')" [attr.aria-label]="'profile.togglePasswordVisibility' | transloco"
                     >
                       <i [class]="showNewPassword() ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
                     </button>
@@ -331,7 +305,6 @@
                 <!-- Confirm Password -->
                 <div class="mb-4">
                   <label for="confirmPassword" class="form-label">
-                    <i class="bi bi-lock-fill me-1"></i>
                     {{ 'profile.confirmPassword' | transloco }}
                   </label>
                   <div class="input-group">
@@ -346,7 +319,7 @@
                     <button
                       class="btn btn-outline-secondary"
                       type="button"
-                      (click)="togglePasswordVisibility('confirm')"
+                      (click)="togglePasswordVisibility('confirm')" [attr.aria-label]="'profile.togglePasswordVisibility' | transloco"
                     >
                       <i [class]="showConfirmPassword() ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
                     </button>
@@ -357,7 +330,6 @@
                     </div>
                   }
                   <div class="form-text">
-                    <i class="bi bi-info-circle me-1"></i>
                     {{ 'messages.passwordHint' | transloco }}
                   </div>
                 </div>
@@ -370,16 +342,14 @@
                     [disabled]="passwordForm.invalid || loading()"
                   >
                     @if (loading()) {
-                      <span class="spinner-border spinner-border-sm me-2"></span>
+                      <span class="spinner-border spinner-border-sm text-white" aria-hidden="true"></span>
                       {{ 'common.updating' | transloco }}
                     } @else {
-                      <i class="bi bi-shield-check me-2"></i>
                       {{ 'profile.changePassword' | transloco }}
                     }
                   </button>
-                  <a routerLink="/dashboard" class="btn btn-outline-secondary">
-                    <i class="bi bi-x-circle me-2"></i>
-                    {{ 'common.cancel' | transloco }}
+                  <a routerLink="/settings" class="btn btn-outline-secondary">
+                                        {{ 'common.cancel' | transloco }}
                   </a>
                 </div>
               </form>
@@ -397,7 +367,4 @@
             </p>
           </div>
         </div>
-      </div>
-    </div>
-  </div>
 </div>

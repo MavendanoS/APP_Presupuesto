@@ -1,7 +1,7 @@
 import { Component, OnInit, signal, inject, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { AuthService } from '../core/services/auth.service';
@@ -32,6 +32,7 @@ export class UserProfileComponent implements OnInit {
   private userPreferencesService = inject(UserPreferencesService);
   private translocoService = inject(TranslocoService);
   private destroyRef = inject(DestroyRef);
+  private route = inject(ActivatedRoute);
 
   constructor(
     private fb: FormBuilder,
@@ -60,6 +61,12 @@ export class UserProfileComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    // Ajustes > "Cambiar contraseña" abre directamente la pestaña de seguridad (?tab=password)
+    const tab = this.route.snapshot.queryParamMap.get('tab');
+    if (tab === 'password' || tab === 'preferences' || tab === 'profile') {
+      this.activeTab.set(tab);
+    }
+
     // Cargar datos del usuario actual
     const user = this.authService.currentUser();
     if (user) {
