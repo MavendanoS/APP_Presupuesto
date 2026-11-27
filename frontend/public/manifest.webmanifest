@@ -1,10 +1,10 @@
 {
   "name": "APP Presupuesto - Pagos e Ingresos Mensuales",
   "short_name": "Presupuesto",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "description": "Aplicación PWA para controlar tus pagos mensuales de servicios e ingresos, con saldo proyectado e historial.",
-  "theme_color": "#10B981",
-  "background_color": "#ffffff",
+  "theme_color": "#F2F4F1",
+  "background_color": "#F2F4F1",
   "display": "standalone",
   "orientation": "portrait-primary",
   "scope": "./",
