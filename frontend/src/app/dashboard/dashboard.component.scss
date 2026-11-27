@@ -115,7 +115,7 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    padding: 0 8px;
+    padding: 0 6px;
     min-width: 0;
 
     & + & {
@@ -129,10 +129,11 @@
   }
 
   &__value {
-    font-size: 16px;
+    // Se achica con el ancho de pantalla para que montos de 7 dígitos
+    // ($1.630.000) quepan completos en celulares de 320–390 px
+    font-size: clamp(13px, 3.9vw, 16px);
     font-weight: 600;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    letter-spacing: -0.01em;
     white-space: nowrap;
 
     &.is-positive {
