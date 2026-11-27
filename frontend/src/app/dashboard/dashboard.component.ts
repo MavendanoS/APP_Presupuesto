@@ -1,172 +1,189 @@
-import { Component, OnInit, signal, computed, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Subject, catchError, of, switchMap } from 'rxjs';
-import { AuthService } from '../core/services/auth.service';
 import { MonthlyPaymentService } from '../core/services/monthly-payment.service';
 import { LocaleService } from '../core/services/locale.service';
+import { AmountVisibilityService } from '../core/services/amount-visibility.service';
+import { ViewportService } from '../core/services/viewport.service';
 import { BudgetSummary, ChecklistItem } from '../core/models';
-import { NavbarComponent } from '../shared/components/navbar/navbar.component';
 import { LoadingComponent } from '../shared/components/loading/loading.component';
 import { ErrorMessageComponent } from '../shared/components/error-message/error-message.component';
-import { WaterfallChartComponent, WaterfallStep } from '../shared/components/waterfall-chart/waterfall-chart.component';
+import { BottomSheetComponent } from '../shared/components/bottom-sheet/bottom-sheet.component';
+import { MonthSwitcherComponent } from '../shared/components/month-switcher/month-switcher.component';
+import { AutofocusDirective } from '../shared/directives/autofocus.directive';
 import {
   addMonths,
   currentYearMonth,
   lastDayOfMonthISO,
-  parseYearMonth,
   todayLocalISO
 } from '../shared/utils/date.utils';
+import {
+  byName,
+  formatCLP,
+  formatMonthName,
+  formatMonthTitle,
+  formatShortDate,
+  normalizeText,
+  parseAmountInput,
+  tintColor
+} from '../shared/utils/format.utils';
 
-type PaymentStatusFilter = 'all' | 'paid' | 'pending';
-const STATUS_FILTER_KEY = 'dashboardStatusFilter';
-
-function loadStatusFilter(): PaymentStatusFilter {
-  try {
-    const saved = localStorage.getItem(STATUS_FILTER_KEY);
-    return saved === 'paid' || saved === 'pending' ? saved : 'all';
-  } catch {
-    return 'all';
-  }
+/** Cuenta del mes lista para mostrar (con su fondo suave) */
+interface MonthItem extends ChecklistItem {
+  tint: string;
 }
+
+/** Qué se está editando: pagar una cuenta pendiente o cambiar una ya pagada */
+type EditMode = 'pay' | 'edit';
+
+const EMPTY_SUMMARY: BudgetSummary['summary'] = {
+  total_expected: 0,
+  total_paid: 0,
+  remaining: 0,
+  paid_count: 0,
+  total_count: 0,
+  total_incomes: 0,
+  balance: 0,
+  projected_balance: 0
+};
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
   imports: [
-    CommonModule,
-    FormsModule,
     RouterModule,
     TranslocoPipe,
-    NavbarComponent,
     LoadingComponent,
     ErrorMessageComponent,
-    WaterfallChartComponent
+    BottomSheetComponent,
+    MonthSwitcherComponent,
+    AutofocusDirective
   ],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss']
 })
 export class DashboardComponent implements OnInit {
   private localeService = inject(LocaleService);
+  private paymentService = inject(MonthlyPaymentService);
+  private amounts = inject(AmountVisibilityService);
+  readonly isDesktop = inject(ViewportService).isDesktop;
 
   loading = signal(true);
   errorMessage = signal<string | null>(null);
   budgetData = signal<BudgetSummary | null>(null);
-  showAmounts = signal(false);
   currentMonth = signal(currentYearMonth());
-  avgMonths = signal(3);
+  readonly showAmounts = this.amounts.visible;
+
+  /** Meses usados para calcular el monto sugerido (fijo en 3) */
+  private readonly avgMonths = 3;
 
   /** Spinner de página completa solo en la carga inicial (sin datos previos) */
   initialLoading = computed(() => this.loading() && this.budgetData() === null);
 
-  // Payment editing state
-  editingServiceId = signal<number | null>(null);
-  paymentAmount = signal<number>(0);
-  paymentNotes = signal('');
+  /** Buscador "Buscar cuenta" */
+  query = signal('');
+
+  // --- Edición de un pago (hoja inferior en celular, en la fila en computador) ---
+  editingId = signal<number | null>(null);
+  editMode = signal<EditMode>('pay');
+  draft = signal('');
+  saving = signal(false);
 
   /** Disparador de recargas: switchMap cancela respuestas obsoletas */
   private reload$ = new Subject<void>();
 
-  // Computed
-  displayMonth = computed(() => {
-    const date = parseYearMonth(this.currentMonth());
-    return date.toLocaleDateString(this.localeService.locale(), { month: 'long', year: 'numeric' });
+  // --- Datos derivados ---
+  monthTitle = computed(() => formatMonthTitle(this.currentMonth(), this.localeService.locale()));
+
+  summary = computed(() => this.budgetData()?.summary ?? EMPTY_SUMMARY);
+
+  /** Todas las cuentas del mes en orden alfabético (A-Z) según el idioma */
+  items = computed<MonthItem[]>(() => {
+    const lang = this.localeService.lang();
+    return (this.budgetData()?.checklist ?? [])
+      .map((item) => ({ ...item, tint: tintColor(item.color) }))
+      .sort(byName<MonthItem>(lang));
   });
 
-  checklist = computed(() => this.budgetData()?.checklist || []);
+  pendingItems = computed(() => this.items().filter((item) => !item.is_paid));
+  paidItems = computed(() => this.items().filter((item) => item.is_paid));
 
-  /** Filtro del checklist por estado de pago (se recuerda entre visitas) */
-  statusFilter = signal<PaymentStatusFilter>(loadStatusFilter());
-  paidItems = computed(() => this.checklist().filter(item => item.is_paid));
-  pendingItems = computed(() => this.checklist().filter(item => !item.is_paid));
-  filteredChecklist = computed(() => {
-    switch (this.statusFilter()) {
-      case 'paid': return this.paidItems();
-      case 'pending': return this.pendingItems();
-      default: return this.checklist();
-    }
-  });
-  summary = computed(() => this.budgetData()?.summary || { total_expected: 0, total_paid: 0, remaining: 0, paid_count: 0, total_count: 0, total_incomes: 0, balance: 0, projected_balance: 0 });
+  /** Te falta pagar: suma de lo esperado de las cuentas sin pagar */
+  pendingTotal = computed(() =>
+    this.pendingItems().reduce((sum, item) => sum + (item.effective_expected || 0), 0)
+  );
+  paidTotal = computed(() => this.summary().total_paid ?? 0);
   totalIncomes = computed(() => this.summary().total_incomes ?? 0);
-  balance = computed(() => this.summary().balance ?? 0);
   projectedBalance = computed(() => this.summary().projected_balance ?? 0);
 
-  // Pasos del waterfall: Ingresos -> Gastos pagados -> Gastos pendientes -> Saldo proyectado
-  waterfallSteps = computed<WaterfallStep[]>(() => {
-    const s = this.summary();
-    const totalIncomes = s.total_incomes ?? 0;
-    const totalPaid = s.total_paid ?? 0;
-    const remaining = s.remaining ?? 0; // puede ser negativo (se pagó más de lo esperado)
-    const projected = s.projected_balance ?? (totalIncomes - (s.total_expected ?? 0));
+  hasItems = computed(() => this.items().length > 0);
+  allPaid = computed(() => this.hasItems() && this.pendingItems().length === 0);
 
+  private normalizedQuery = computed(() => normalizeText(this.query()));
+  private matches = (item: MonthItem) => {
+    const q = this.normalizedQuery();
+    return !q || normalizeText(item.name).includes(q);
+  };
+  pendingShown = computed(() => this.pendingItems().filter(this.matches));
+  paidShown = computed(() => this.paidItems().filter(this.matches));
+  noResults = computed(
+    () => !!this.normalizedQuery() && this.pendingShown().length === 0 && this.paidShown().length === 0
+  );
+
+  /** Tira de cuentas: un segmento por cuenta, lleno si está pagada */
+  strip = computed(() =>
+    this.items().map((item) => ({ id: item.service_id, color: item.color, paid: item.is_paid }))
+  );
+
+  heroLabelKey = computed(() => (this.allPaid() ? 'dashboard.monthUpToDate' : 'dashboard.leftToPay'));
+
+  monthNameLower = computed(() =>
+    formatMonthName(this.currentMonth(), this.localeService.locale(), 'long').toLocaleLowerCase(
+      this.localeService.locale()
+    )
+  );
+
+  /** Barras "Flujo del mes": relativas a los ingresos (o al mayor valor si no hay ingresos) */
+  flow = computed(() => {
+    const income = this.totalIncomes();
+    const paid = this.paidTotal();
+    const pending = this.pendingTotal();
+    const base = income > 0 ? income : Math.max(paid, pending, 1);
+    const width = (value: number) => `${Math.min(100, Math.max(2, Math.round((value / base) * 100)))}%`;
     return [
-      {
-        label: this.localeService.t('dashboard.waterfallIncomes'),
-        value: totalIncomes,
-        type: 'total',
-        color: '#198754'
-      },
-      {
-        label: this.localeService.t('dashboard.waterfallPaid'),
-        value: totalPaid,
-        type: 'negative',
-        color: '#dc3545'
-      },
-      {
-        label: this.localeService.t('dashboard.waterfallPending'),
-        value: remaining,
-        type: 'negative',
-        color: '#fd7e14'
-      },
-      {
-        label: this.localeService.t('dashboard.waterfallProjected'),
-        value: projected,
-        type: 'total',
-        color: projected >= 0 ? '#0d6efd' : '#dc3545'
-      }
+      { key: 'dashboard.incomes', value: income, width: width(income), color: 'var(--paid)' },
+      { key: 'dashboard.paid', value: paid, width: width(paid), color: 'var(--ink)' },
+      { key: 'dashboard.toPay', value: pending, width: width(pending), color: 'var(--pending)' }
     ];
   });
 
-  hasWaterfallData = computed(() => {
-    const s = this.summary();
-    return (s.total_incomes ?? 0) > 0 || (s.total_paid ?? 0) > 0 || (s.total_expected ?? 0) > 0;
+  /** Última cuenta abierta en la hoja: se conserva mientras la hoja se cierra (animación) */
+  sheetItem = signal<MonthItem | null>(null);
+
+  /** Cuenta que se está editando */
+  editingItem = computed(() => this.items().find((item) => item.service_id === this.editingId()) ?? null);
+  draftAmount = computed(() => parseAmountInput(this.draft()));
+
+  /** La hoja inferior solo se usa en celular */
+  sheetOpen = computed(() => !this.isDesktop() && this.editingItem() !== null);
+
+  /** Fecha que se registrará al pagar (misma regla de siempre) */
+  payDateLabel = computed(() => {
+    const item = this.editingItem();
+    const iso = this.editMode() === 'edit' && item?.paid_date ? item.paid_date : this.getPaidDateForViewedMonth();
+    const label = formatShortDate(iso, this.localeService.locale());
+    return iso === todayLocalISO() ? this.localeService.t('dashboard.todayDate', { date: label }) : label;
   });
 
-  progressPercent = computed(() => {
-    const s = this.summary();
-    return s.total_count > 0 ? Math.round((s.paid_count / s.total_count) * 100) : 0;
-  });
-  allPaid = computed(() => {
-    const s = this.summary();
-    return s.total_count > 0 && s.paid_count === s.total_count;
-  });
-
-  setStatusFilter(filter: PaymentStatusFilter): void {
-    this.statusFilter.set(filter);
-    try {
-      localStorage.setItem(STATUS_FILTER_KEY, filter);
-    } catch {
-      // Almacenamiento no disponible: el filtro solo dura esta visita
-    }
-  }
-
-  constructor(
-    private authService: AuthService,
-    private paymentService: MonthlyPaymentService
-  ) {
-    const saved = localStorage.getItem('showAmounts');
-    this.showAmounts.set(saved === 'true');
-
+  constructor() {
     this.reload$
       .pipe(
         switchMap(() => {
           this.loading.set(true);
           this.errorMessage.set(null);
-          this.editingServiceId.set(null);
-          return this.paymentService.getBudgetSummary(this.currentMonth(), this.avgMonths()).pipe(
+          return this.paymentService.getBudgetSummary(this.currentMonth(), this.avgMonths).pipe(
             catchError((error) => {
               this.errorMessage.set(error?.message || this.localeService.t('messages.loadError'));
               return of(null);
@@ -181,10 +198,12 @@ export class DashboardComponent implements OnInit {
         }
         this.loading.set(false);
       });
-  }
 
-  get user() {
-    return this.authService.currentUser;
+    // Si se cambia de celular a computador (o al revés) con una edición abierta, se cierra
+    effect(() => {
+      this.isDesktop();
+      this.cancelEdit();
+    });
   }
 
   ngOnInit(): void {
@@ -192,21 +211,22 @@ export class DashboardComponent implements OnInit {
   }
 
   loadData(): void {
+    this.cancelEdit();
     this.reload$.next();
   }
 
   toggleAmounts(): void {
-    const newValue = !this.showAmounts();
-    this.showAmounts.set(newValue);
-    localStorage.setItem('showAmounts', newValue.toString());
+    this.amounts.toggle();
   }
 
   formatAmount(amount: number | null | undefined): string {
     if (amount === null || amount === undefined) return '-';
     if (!this.showAmounts()) return '****';
-    const rounded = Math.round(amount);
-    const formatted = Math.abs(rounded).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-    return `${rounded < 0 ? '-' : ''}$${formatted}`;
+    return formatCLP(amount);
+  }
+
+  formatDate(iso: string | null): string {
+    return formatShortDate(iso, this.localeService.locale());
   }
 
   previousMonth(): void {
@@ -228,17 +248,51 @@ export class DashboardComponent implements OnInit {
     return this.currentMonth() === currentYearMonth();
   }
 
-  // Start editing a payment (mark as paid)
-  startPayment(item: ChecklistItem): void {
-    this.editingServiceId.set(item.service_id);
-    this.paymentAmount.set(item.amount || Math.round(item.effective_expected) || 0);
-    this.paymentNotes.set(item.notes || '');
+  onQueryInput(event: Event): void {
+    this.query.set((event.target as HTMLInputElement).value);
   }
 
-  cancelPayment(): void {
-    this.editingServiceId.set(null);
-    this.paymentAmount.set(0);
-    this.paymentNotes.set('');
+  // --- Pagar / editar ---
+
+  /** Abre el pago de una cuenta pendiente con el monto sugerido ya escrito */
+  startPayment(item: ChecklistItem): void {
+    this.editMode.set('pay');
+    this.setDraft(Math.round(item.effective_expected || 0));
+    this.editingId.set(item.service_id);
+    this.sheetItem.set({ ...item, tint: tintColor(item.color) });
+  }
+
+  /** Abre la edición de una cuenta pagada (cambiar monto o desmarcar) */
+  startEdit(item: ChecklistItem): void {
+    this.editMode.set('edit');
+    this.setDraft(Math.round(item.amount || 0));
+    this.editingId.set(item.service_id);
+    this.sheetItem.set({ ...item, tint: tintColor(item.color) });
+  }
+
+  cancelEdit(): void {
+    this.editingId.set(null);
+    this.saving.set(false);
+  }
+
+  /** Mantiene el monto con separador de miles mientras se escribe */
+  onDraftInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const amount = parseAmountInput(input.value);
+    const formatted = amount > 0 ? formatCLP(amount, false) : '';
+    input.value = formatted;
+    this.draft.set(formatted);
+  }
+
+  onInlineKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      this.cancelEdit();
+    }
+  }
+
+  private setDraft(amount: number): void {
+    this.draft.set(amount > 0 ? formatCLP(amount, false) : '');
   }
 
   /**
@@ -251,43 +305,43 @@ export class DashboardComponent implements OnInit {
     return lastDay < today ? lastDay : today;
   }
 
-  confirmPayment(item: ChecklistItem): void {
-    if (this.paymentAmount() <= 0) return;
+  savePayment(): void {
+    const item = this.editingItem();
+    const amount = this.draftAmount();
+    if (!item || amount <= 0 || this.saving()) return;
 
-    this.paymentService.upsertPayment({
-      service_id: item.service_id,
-      amount: this.paymentAmount(),
-      year_month: this.currentMonth(),
-      paid_date: this.getPaidDateForViewedMonth(),
-      notes: this.paymentNotes() || undefined
-    }).subscribe({
-      next: () => {
-        this.cancelPayment();
-        this.loadData();
-      },
-      error: (error) => {
-        this.errorMessage.set(error?.message || this.localeService.t('dashboard.paymentError'));
-      }
-    });
+    const paidDate =
+      this.editMode() === 'edit' && item.paid_date ? item.paid_date : this.getPaidDateForViewedMonth();
+
+    this.saving.set(true);
+    this.paymentService
+      .upsertPayment({
+        service_id: item.service_id,
+        amount,
+        year_month: this.currentMonth(),
+        paid_date: paidDate,
+        notes: item.notes || undefined
+      })
+      .subscribe({
+        next: () => this.loadData(),
+        error: (error) => {
+          this.saving.set(false);
+          this.errorMessage.set(error?.message || this.localeService.t('dashboard.paymentError'));
+        }
+      });
   }
 
-  unmarkPayment(item: ChecklistItem): void {
-    if (!item.payment_id) return;
+  unmarkPayment(): void {
+    const item = this.editingItem();
+    if (!item?.payment_id || this.saving()) return;
 
+    this.saving.set(true);
     this.paymentService.deletePayment(item.payment_id).subscribe({
       next: () => this.loadData(),
       error: (error) => {
+        this.saving.set(false);
         this.errorMessage.set(error?.message || this.localeService.t('dashboard.unmarkError'));
       }
     });
-  }
-
-  editPayment(item: ChecklistItem): void {
-    this.startPayment(item);
-  }
-
-  onAvgMonthsChange(value: number): void {
-    this.avgMonths.set(Number(value));
-    this.loadData();
   }
 }
