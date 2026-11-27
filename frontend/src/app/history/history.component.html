@@ -1,0 +1,153 @@
+<div class="page page--wide historial">
+  <div class="historial__head">
+    <h1 class="page-title historial__title">{{ 'history.title' | transloco }}</h1>
+    <div class="historial__toolbar">
+      <!-- Pagos | Ingresos -->
+      <div class="segmented historial__tabs" role="tablist" [attr.aria-label]="'history.kindLabel' | transloco" (keydown)="onTabKeydown($event)">
+        <button
+          type="button"
+          role="tab"
+          class="segmented__btn"
+          data-tab="pagos"
+          id="tab-pagos"
+          aria-controls="historial-panel"
+          [attr.aria-selected]="isPayments()"
+          [attr.tabindex]="isPayments() ? 0 : -1"
+          (click)="setTab('pagos')"
+        >
+          {{ 'history.tabPayments' | transloco }}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="segmented__btn"
+          data-tab="ingresos"
+          id="tab-ingresos"
+          aria-controls="historial-panel"
+          [attr.aria-selected]="!isPayments()"
+          [attr.tabindex]="!isPayments() ? 0 : -1"
+          (click)="setTab('ingresos')"
+        >
+          {{ 'history.tabIncomes' | transloco }}
+        </button>
+      </div>
+
+      <!-- Rangos rápidos -->
+      <div class="historial__ranges" role="group" [attr.aria-label]="'history.rangeLabel' | transloco">
+        @for (r of ranges; track r.id) {
+          <button type="button" class="chip" [attr.aria-pressed]="range() === r.id" (click)="setRange(r.id)">
+            {{ r.key | transloco }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="historial__error">
+      <app-error-message [message]="errorMessage()!" (dismissed)="errorMessage.set(null)" />
+    </div>
+  }
+
+  <div class="historial__grid">
+    <section
+      id="historial-panel"
+      class="historial__chart-col"
+      role="tabpanel"
+      [attr.aria-labelledby]="isPayments() ? 'tab-pagos' : 'tab-ingresos'"
+    >
+      <!-- Filtro por cuenta (una o varias) -->
+      @if (isPayments() && chipServices().length > 0) {
+        <div class="filter-card">
+          <div class="filter-card__head">
+            <span id="filtro-cuentas" class="filter-card__label">{{ filterLabel() }}</span>
+            @if (hasSelection()) {
+              <button type="button" class="ui-btn ui-btn--link filter-card__clear" (click)="clearSelection()">
+                {{ 'history.clear' | transloco }}
+              </button>
+            }
+          </div>
+          <div class="filter-card__chips" role="group" aria-labelledby="filtro-cuentas">
+            <button type="button" class="chip" [attr.aria-pressed]="!hasSelection()" (click)="clearSelection()">
+              {{ 'history.all' | transloco }}
+            </button>
+            @for (s of chipServices(); track s.id) {
+              <button
+                type="button"
+                class="chip chip--service"
+                [attr.aria-pressed]="isSelected(s.id)"
+                [style.--chip-color]="s.color"
+                [style.--chip-tint]="s.tint"
+                (click)="toggleService(s.id)"
+              >
+                <span class="dot" [style.background]="s.color" aria-hidden="true"></span>
+                {{ s.name }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Promedio + gráfico -->
+      <div class="chart-card" [class.is-reloading]="loading() && loaded()">
+        <div class="chart-card__label">{{ averageLabel() }}</div>
+        <div class="chart-card__value amount">{{ formatAmount(average()) }}</div>
+        @if (!loaded()) {
+          <app-loading [message]="'common.loading' | transloco" />
+        } @else {
+          <div class="bars" [class.bars--dense]="bars().length > 8" role="img" [attr.aria-label]="chartLabel()">
+            @for (b of bars(); track b.month) {
+              <div class="bars__col">
+                <div class="bars__value amount" aria-hidden="true">{{ b.value }}</div>
+                <div
+                  class="bars__stack"
+                  [class.is-current]="b.current"
+                  [class.is-empty]="b.empty"
+                  [style.--ratio]="b.ratio"
+                >
+                  @for (seg of b.segs; track seg.id) {
+                    <div class="bars__seg" [style.flex-grow]="seg.value" [style.background]="seg.color"></div>
+                  }
+                </div>
+                <div class="bars__label" [class.is-hidden]="!b.showLabel" aria-hidden="true">{{ b.label }}</div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- Por mes -->
+    <section class="historial__list" aria-labelledby="historial-por-mes">
+      <h2 id="historial-por-mes" class="group-title">{{ 'history.byMonth' | transloco }}</h2>
+      @if (loaded()) {
+        <ul class="surface month-list" [class.is-reloading]="loading()">
+          @for (row of rows(); track row.month) {
+            <li class="month-row">
+              <div class="month-row__head">
+                <span class="month-row__title">{{ row.title }}</span>
+                <span class="month-row__total amount">{{ formatAmount(row.total) }}</span>
+              </div>
+              @if (row.detail.length > 0) {
+                <ul class="month-row__detail">
+                  @for (d of row.detail; track d.id) {
+                    <li class="detail">
+                      <span class="dot detail__dot" [style.background]="d.color" aria-hidden="true"></span>
+                      <span class="detail__name">{{ d.name }}</span>
+                      @if (d.paid) {
+                        <span class="detail__date">{{ d.date ? ('history.paidOn' | transloco: { date: d.date }) : '' }}</span>
+                        <span class="detail__amount amount">{{ formatAmount(d.amount) }}</span>
+                      } @else {
+                        <span class="detail__amount detail__amount--pending">{{ 'history.pending' | transloco }}</span>
+                      }
+                    </li>
+                  }
+                </ul>
+              }
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  </div>
+</div>
