@@ -27,6 +27,8 @@ en computador la lista queda fuera de la pantalla, debajo del gráfico.
 | Marcar un pago abre un campo pequeño en la misma fila con botones de 36 px | 🟡 Moderado | Hoja inferior con monto sugerido ya escrito y un botón grande "Marcar como pagada" |
 | El filtro Todos / Pagados / Pendientes pierde sus etiquetas en celular (solo quedan los números) | 🟡 Moderado | Reemplazarlo por dos grupos fijos: "Por pagar" arriba y "Pagadas" abajo |
 | Historial pide dos selectores de fecha para elegir rango | 🟢 Menor | Chips: 6 meses · 12 meses · Este año |
+| En Historial no se ve el detalle de cada cuenta mes a mes | 🟡 Moderado | Filtro de una o varias cuentas; cada mes muestra monto y fecha de pago de lo filtrado, o "Pendiente" |
+| Las cuentas no tienen un orden predecible y no se pueden buscar | 🟢 Menor | Orden alfabético (A-Z) y buscador en la vista de computador |
 
 ### Jerarquía visual
 - **Lo primero que se ve:** el selector de mes y cuatro montos del mismo tamaño. Ninguno responde la pregunta principal.
@@ -102,8 +104,9 @@ en computador la lista queda fuera de la pantalla, debajo del gráfico.
 1. Tokens de color/tipografía y fuente Onest en `styles.scss`.
 2. Componente `tab-bar` (celular) y `side-nav` (computador) reemplazando el `navbar`.
 3. Pantalla **Mes**: tira de cuentas, grupos Por pagar / Pagadas, hoja de pago.
-4. **Historial** unificado con selector Pagos / Ingresos y chips de rango (reemplaza `/history` y `/history/incomes`).
-5. **Ajustes**: mueve "Servicios" y "Perfil"; rutas antiguas redirigen a las nuevas.
-6. Textos es/en para todo lo nuevo; pruebas en 375 px y 1366 px.
+4. **Historial** unificado con selector Pagos / Ingresos, chips de rango y filtro de una o varias cuentas con detalle por mes (reemplaza `/history` y `/history/incomes`).
+5. Listas de cuentas en orden alfabético y buscador en la vista de computador.
+6. **Ajustes**: mueve "Servicios" y "Perfil"; rutas antiguas redirigen a las nuevas.
+7. Textos es/en para todo lo nuevo; pruebas en 375 px y 1366 px.
 
 Solo cambia el frontend: el backend y la base de datos no se tocan.

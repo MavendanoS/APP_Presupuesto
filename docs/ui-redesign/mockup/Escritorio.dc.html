@@ -67,8 +67,18 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #1623
             </div>
           </div>
 
+          <div role="search" style="margin-top: 28px; position: relative">
+            <label for="buscar-cuenta" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Buscar cuenta</label>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5D6B63" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 14px; top: 12px; pointer-events: none"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"></path></svg>
+            <input id="buscar-cuenta" type="search" placeholder="Buscar cuenta" value="{{ query }}" onInput="{{ setQuery }}" style="width: 100%; height: 44px; box-sizing: border-box; padding: 0 14px 0 44px; border-radius: 12px; border: 1px solid #D5DCD7; background: #FFFFFF; font: inherit; font-size: 15px; color: #16231C">
+          </div>
+
+          <sc-if value="{{ noResults }}" hint-placeholder-val="{{ false }}">
+            <div style="margin-top: 16px; padding: 20px; background: #FFFFFF; border-radius: 18px; font-size: 15px; color: #4B5A52">No hay cuentas que coincidan con “{{ query }}”.</div>
+          </sc-if>
+
           <sc-if value="{{ hasPending }}" hint-placeholder-val="{{ true }}">
-            <h2 style="margin: 28px 0 8px 0; font-size: 15px; font-weight: 600">Por pagar</h2>
+            <h2 style="margin: 20px 0 8px 0; font-size: 15px; font-weight: 600">Por pagar</h2>
             <div style="background: #FFFFFF; border-radius: 18px; overflow: hidden">
               <sc-for list="{{ pending }}" as="item" hint-placeholder-count="4">
                 <div style="display: flex; align-items: center; gap: 14px; padding: 10px 14px 10px 16px; min-height: 64px; box-sizing: border-box; border-top: {{ item.divider }}">
@@ -95,6 +105,7 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #1623
             </div>
           </sc-if>
 
+          <sc-if value="{{ hasPaid }}" hint-placeholder-val="{{ true }}">
           <h2 style="margin: 28px 0 8px 0; font-size: 15px; font-weight: 600">Pagadas</h2>
           <div style="background: #FFFFFF; border-radius: 18px; overflow: hidden">
             <sc-for list="{{ paid }}" as="item" hint-placeholder-count="3">
@@ -108,6 +119,7 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #1623
               </div>
             </sc-for>
           </div>
+          </sc-if>
         </section>
 
         <aside aria-label="Resumen del mes" style="flex: 2 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
@@ -145,7 +157,8 @@ class Component extends DCLogic {
     this.state = {
       paid: { arriendo: { amount: 450000, date: '3 nov' }, luz: { amount: 38000, date: '3 nov' }, agua: { amount: 18000, date: '3 nov' } },
       editing: null,
-      draft: ''
+      draft: '',
+      query: ''
     };
   }
   renderVals() {
@@ -166,11 +179,17 @@ class Component extends DCLogic {
       { id: 'internet', name: 'Internet', expected: 24990, color: '#6532C9', tint: '#ECE5FA', icon: P.wifi },
       { id: 'telefono', name: 'Teléfono', expected: 15990, color: '#0F6E66', tint: '#DDF1EE', icon: P.phone },
       { id: 'transporte', name: 'Transporte', expected: 43500, color: '#47710E', tint: '#E8F0DA', icon: P.bus }
-    ];
+    ].sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
     const fmt = (n) => '$' + Math.round(n).toLocaleString('es-CL');
     const paidMap = this.state.paid;
     const pendingRaw = services.filter((s) => !paidMap[s.id]);
     const paidRaw = services.filter((s) => paidMap[s.id]);
+    // Búsqueda sin distinguir mayúsculas ni tildes ("telefono" encuentra "Teléfono")
+    const norm = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+    const q = norm(this.state.query);
+    const matches = (s) => !q || norm(s.name).includes(q);
+    const pendingShown = pendingRaw.filter(matches);
+    const paidShown = paidRaw.filter(matches);
     const pendingTotal = pendingRaw.reduce((a, s) => a + s.expected, 0);
     const paidTotal = paidRaw.reduce((a, s) => a + paidMap[s.id].amount, 0);
     const income = 1630000;
@@ -188,13 +207,17 @@ class Component extends DCLogic {
           ? 'flex: 1; height: 10px; border-radius: 4px; background: ' + s.color
           : 'flex: 1; height: 10px; border-radius: 4px; box-sizing: border-box; border: 2px solid ' + s.color + '; opacity: 0.55'
       })),
-      hasPending: pendingRaw.length > 0,
-      pending: pendingRaw.map((s, i) => ({
+      query: this.state.query,
+      setQuery: (e) => this.setState({ query: e.target.value }),
+      noResults: !!q && pendingShown.length === 0 && paidShown.length === 0,
+      hasPending: pendingShown.length > 0,
+      hasPaid: paidShown.length > 0,
+      pending: pendingShown.map((s, i) => ({
         ...s, divider: divider(i), hint: 'Sugerido ' + fmt(s.expected), inputId: 'monto-' + s.id,
         editing: this.state.editing === s.id, idle: this.state.editing !== s.id,
         open: () => this.setState({ editing: s.id, draft: Math.round(s.expected).toLocaleString('es-CL') })
       })),
-      paid: paidRaw.map((s, i) => ({ ...s, divider: divider(i), amountLabel: fmt(paidMap[s.id].amount), date: paidMap[s.id].date })),
+      paid: paidShown.map((s, i) => ({ ...s, divider: divider(i), amountLabel: fmt(paidMap[s.id].amount), date: paidMap[s.id].date })),
       draft: this.state.draft,
       setDraft: (e) => this.setState({ draft: e.target.value }),
       confirm: () => {
