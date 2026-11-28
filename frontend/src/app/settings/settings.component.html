@@ -7,7 +7,9 @@
     </div>
   }
 
+  <div class="ajustes__grid">
   <!-- Mis cuentas fijas -->
+  <section class="ajustes__main">
   <div class="section-head">
     <h2 class="section-head__title">{{ 'settings.myBills' | transloco }}</h2>
     <a routerLink="/services/new" class="ui-btn ui-btn--link section-head__action">{{ 'common.add' | transloco }}</a>
@@ -42,9 +44,11 @@
     </ul>
     <p class="muted-note">{{ 'settings.billsHint' | transloco }}</p>
   }
+  </section>
 
   <!-- Tu cuenta -->
-  <h2 class="group-title">{{ 'settings.yourAccount' | transloco }}</h2>
+  <section class="ajustes__aside">
+  <h2 class="group-title ajustes__account-title">{{ 'settings.yourAccount' | transloco }}</h2>
   <ul class="surface link-list">
     <li>
       <a class="link-row" routerLink="/profile">
@@ -98,4 +102,6 @@
   }
 
   <p class="version">{{ 'common.version' | transloco }} {{ appVersion }}</p>
+  </section>
+  </div>
 </div>

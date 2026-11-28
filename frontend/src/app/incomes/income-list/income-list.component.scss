@@ -44,6 +44,34 @@
   &__empty {
     margin-top: 0;
   }
+
+  // Computador: lista a la izquierda y resumen del mes en una tarjeta a la derecha
+  &__grid {
+    @media (min-width: 1024px) {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      grid-template-areas: 'list summary';
+      gap: 24px;
+      align-items: start;
+    }
+  }
+
+  &__list {
+    @media (min-width: 1024px) {
+      grid-area: list;
+    }
+  }
+
+}
+
+// Doble clase para ganarle al padding de .hero en computador
+.hero.ingresos__summary {
+  @media (min-width: 1024px) {
+    grid-area: summary;
+    padding: 20px;
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+  }
 }
 
 .hero {

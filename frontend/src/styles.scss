@@ -132,11 +132,10 @@ textarea:focus-visible,
   padding: 14px 0 24px 0;
   font-variant-numeric: tabular-nums;
 
-  &--wide {
-    max-width: 1040px;
-  }
-
+  // En computador todas las pantallas usan el ancho disponible (hasta 1200 px)
+  // para no verse como una ventana de celular al centro
   @media (min-width: 768px) {
+    max-width: 1200px;
     padding: 28px clamp(16px, 4vw, 48px) 40px;
   }
 }

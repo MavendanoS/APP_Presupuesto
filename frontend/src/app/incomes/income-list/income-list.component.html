@@ -23,7 +23,8 @@
   @if (initialLoading()) {
     <app-loading [message]="'incomes.loading' | transloco" />
   } @else {
-    <div class="hero">
+    <div class="ingresos__grid">
+    <div class="hero ingresos__summary">
       <div class="hero__top">
         <span class="hero__label">{{ 'incomes.receivedThisMonth' | transloco }}</span>
         <button
@@ -41,6 +42,7 @@
       </div>
     </div>
 
+    <div class="ingresos__list">
     @if (incomes().length === 0) {
       <div class="empty-card ingresos__empty">
         <p class="mb-3">{{ 'incomes.noIncomes' | transloco }}</p>
@@ -91,6 +93,8 @@
         }
       </ul>
     }
+    </div>
+    </div>
   }
 
   <!-- Celular: botón flotante sobre la barra de pestañas -->

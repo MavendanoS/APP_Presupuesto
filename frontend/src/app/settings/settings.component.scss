@@ -16,6 +16,25 @@
   &__empty {
     margin-top: 0;
   }
+
+  // Computador: cuentas fijas a la izquierda, tu cuenta a la derecha
+  &__grid {
+    @media (min-width: 1024px) {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: 32px;
+      align-items: start;
+    }
+  }
+
+  &__account-title {
+    @media (min-width: 1024px) {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      padding-top: 0;
+    }
+  }
 }
 
 .section-head {
