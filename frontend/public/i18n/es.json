@@ -134,6 +134,8 @@
     "selectMatches": "Elegir todas ({{count}})",
     "noMatches": "Ninguna cuenta coincide",
     "done": "Listo",
+    "noData": "Sin registros este mes",
+    "otherAccounts": "Otras {{count}} cuentas",
     "removeAccount": "Quitar {{name}} del filtro",
     "avgPayments": "Pagas en promedio al mes",
     "avgOf": "Promedio mensual de {{names}}",

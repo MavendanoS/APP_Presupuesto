@@ -1,5 +1,7 @@
 <div class="page ajustes">
-  <h1 class="page-title">{{ 'settings.title' | transloco }}</h1>
+  <div class="sticky-head ajustes__head">
+    <h1 class="page-title">{{ 'settings.title' | transloco }}</h1>
+  </div>
 
   @if (errorMessage()) {
     <div class="ajustes__error">

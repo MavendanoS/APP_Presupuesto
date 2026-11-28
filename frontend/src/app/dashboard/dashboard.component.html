@@ -5,13 +5,15 @@
     </div>
   }
 
-  <app-month-switcher
-    [title]="monthTitle()"
-    [isCurrent]="isCurrentMonth()"
-    (previous)="previousMonth()"
-    (next)="nextMonth()"
-    (today)="goToCurrentMonth()"
-  />
+  <div class="sticky-head">
+    <app-month-switcher
+      [title]="monthTitle()"
+      [isCurrent]="isCurrentMonth()"
+      (previous)="previousMonth()"
+      (next)="nextMonth()"
+      (today)="goToCurrentMonth()"
+    />
+  </div>
 
   @if (initialLoading()) {
     <app-loading [message]="'dashboard.loadingChecklist' | transloco" />

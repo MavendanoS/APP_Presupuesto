@@ -33,6 +33,33 @@
     }
   }
 
+  // Celular: el título se va al bajar; quedan fijos Pagos | Ingresos y los rangos
+  @media (max-width: 767.98px) {
+    &__head.sticky-head {
+      display: contents;
+    }
+
+    &__toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      padding: 8px 0 10px;
+      background: var(--bg);
+    }
+
+    @supports (animation-timeline: scroll()) {
+      &__toolbar {
+        animation: sticky-head-shadow linear both;
+        animation-timeline: scroll(root);
+        animation-range: 60px 84px;
+      }
+    }
+
+    &__ranges {
+      padding-top: 10px;
+    }
+  }
+
   // Computador: título a la izquierda; Pagos | Ingresos y rangos a la derecha
   @media (min-width: 768px) {
     &__head {
@@ -366,6 +393,7 @@
   }
 
   &__col {
+    position: relative;
     flex: 1;
     min-width: 0;
     height: 100%;
@@ -374,9 +402,26 @@
     align-items: center;
     justify-content: flex-end;
     gap: 6px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
 
     @media (min-width: 768px) {
       gap: 8px;
+    }
+
+    &:focus-visible {
+      outline-offset: 2px;
+    }
+
+    // La barra elegida se ve completa; las demás bajan un poco
+    &.is-active .bars__stack {
+      opacity: 1;
     }
   }
 
@@ -425,6 +470,11 @@
     flex-shrink: 0;
     flex-basis: 0;
     min-height: 2px;
+    transition: opacity 120ms ease;
+
+    &.is-dim {
+      opacity: 0.35;
+    }
   }
 
   &__label {
@@ -456,6 +506,124 @@
     @media (min-width: 768px) {
       gap: 8px;
     }
+  }
+}
+
+// --- Tooltip de cada barra -------------------------------------------------------------
+.tip {
+  position: absolute;
+  // Justo sobre la punta de la barra (alto de la barra + etiqueta del mes)
+  bottom: calc(var(--bar-max) * var(--ratio, 0) + 34px);
+  left: 50%;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: max-content;
+  min-width: 180px;
+  max-width: min(280px, calc(100vw - 32px));
+  padding: 12px 14px;
+  background: var(--ink);
+  color: #FFFFFF;
+  border-radius: var(--radius-md);
+  box-shadow: 0 10px 28px rgba(22, 35, 28, 0.28);
+  text-align: left;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transform-origin: bottom center;
+  animation: tip-in 140ms var(--ease-out);
+
+  // Barras de los bordes: el tooltip se ancla hacia adentro para no salirse
+  &--start {
+    left: 0;
+    transform: none;
+    transform-origin: bottom left;
+  }
+
+  &--end {
+    left: auto;
+    right: 0;
+    transform: none;
+    transform-origin: bottom right;
+  }
+
+  &__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  &__month {
+    font-size: 13px;
+    color: var(--on-ink-2);
+    white-space: nowrap;
+  }
+
+  &__total {
+    font-size: 16px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--on-ink-2);
+
+    &.is-hl {
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    &--rest {
+      padding-left: 18px;
+    }
+  }
+
+  &__dot {
+    width: 8px;
+    height: 8px;
+  }
+
+  &__name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__amount {
+    white-space: nowrap;
+    color: #FFFFFF;
+  }
+
+  &__empty {
+    font-size: 13px;
+    color: var(--on-ink-2);
+  }
+}
+
+@keyframes tip-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tip {
+    animation: none;
   }
 }
 

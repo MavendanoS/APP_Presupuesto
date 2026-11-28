@@ -134,6 +134,8 @@
     "selectMatches": "Select all ({{count}})",
     "noMatches": "No bills match",
     "done": "Done",
+    "noData": "No records this month",
+    "otherAccounts": "{{count}} other bills",
     "removeAccount": "Remove {{name}} from filter",
     "avgPayments": "You pay on average per month",
     "avgOf": "Monthly average for {{names}}",

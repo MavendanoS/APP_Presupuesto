@@ -1,5 +1,5 @@
 <div class="page historial">
-  <div class="historial__head">
+  <div class="historial__head sticky-head">
     <h1 class="page-title historial__title">{{ 'history.title' | transloco }}</h1>
     <div class="historial__toolbar">
       <!-- Pagos | Ingresos -->
@@ -155,22 +155,66 @@
         @if (!loaded()) {
           <app-loading [message]="'common.loading' | transloco" />
         } @else {
-          <div class="bars" [class.bars--dense]="bars().length > 8" role="img" [attr.aria-label]="chartLabel()">
+          <div class="bars" [class.bars--dense]="bars().length > 8" role="group" [attr.aria-label]="chartLabel()" (keydown.escape)="closeBarTooltip()">
             @for (b of bars(); track b.month) {
-              <div class="bars__col">
-                <div class="bars__value amount" aria-hidden="true">{{ b.value }}</div>
-                <div
+              <button
+                type="button"
+                class="bars__col"
+                [class.is-active]="activeBar() === b.month"
+                [style.--ratio]="b.ratio"
+                [attr.aria-label]="b.ariaLabel"
+                [attr.aria-expanded]="activeBar() === b.month"
+                (pointerenter)="onBarEnter(b.month, $event)"
+                (pointerleave)="onBarLeave($event)"
+                (click)="onBarClick(b.month, $event)"
+                (blur)="activeBar() === b.month && closeBarTooltip()"
+              >
+                <span class="bars__value amount" aria-hidden="true">{{ b.value }}</span>
+                <span
                   class="bars__stack"
                   [class.is-current]="b.current"
                   [class.is-empty]="b.empty"
-                  [style.--ratio]="b.ratio"
                 >
                   @for (seg of b.segs; track seg.id) {
-                    <div class="bars__seg" [style.flex-grow]="seg.value" [style.background]="seg.color"></div>
+                    <span
+                      class="bars__seg"
+                      [class.is-dim]="activeBar() === b.month && activeSeg() !== null && activeSeg() !== seg.id"
+                      [style.flex-grow]="seg.value"
+                      [style.background]="seg.color"
+                      (pointerenter)="onSegEnter(seg.id, $event)"
+                    ></span>
                   }
-                </div>
-                <div class="bars__label" [class.is-hidden]="!b.showLabel" aria-hidden="true">{{ b.label }}</div>
-              </div>
+                </span>
+                <span class="bars__label" [class.is-hidden]="!b.showLabel" aria-hidden="true">{{ b.label }}</span>
+
+                @if (activeBar() === b.month) {
+                  <span class="tip" [class.tip--start]="b.align === 'start'" [class.tip--end]="b.align === 'end'" role="tooltip">
+                    <span class="tip__head">
+                      <span class="tip__month">{{ b.title }}</span>
+                      <span class="tip__total amount">{{ formatAmount(b.total) }}</span>
+                    </span>
+                    @if (b.breakdown.length > 0) {
+                      <span class="tip__list">
+                        @for (seg of b.breakdown; track seg.id) {
+                          <span class="tip__row" [class.is-hl]="activeSeg() === seg.id">
+                            <span class="dot tip__dot" [style.background]="seg.color" aria-hidden="true"></span>
+                            <span class="tip__name">{{ seg.name }}</span>
+                            <span class="tip__amount amount">{{ formatAmount(seg.value) }}</span>
+                          </span>
+                        }
+                        @if (b.restCount > 0) {
+                          <span class="tip__row tip__row--rest" [class.is-hl]="activeSeg() !== null && b.restIds.includes(activeSeg()!)">
+                            <span class="tip__name">{{ 'history.otherAccounts' | transloco: { count: b.restCount } }}</span>
+                            <span class="tip__amount amount">{{ formatAmount(b.restTotal) }}</span>
+                          </span>
+                        }
+                      </span>
+                    } @else {
+                      <span class="tip__empty">{{ 'history.noData' | transloco }}</span>
+                    }
+                  </span>
+                }
+              </button>
             }
           </div>
         }

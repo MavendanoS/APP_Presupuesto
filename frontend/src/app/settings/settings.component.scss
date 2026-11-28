@@ -17,6 +17,14 @@
     margin-top: 0;
   }
 
+  &__head {
+    margin-bottom: 8px;
+
+    .page-title {
+      padding-bottom: 0;
+    }
+  }
+
   // Computador: cuentas fijas a la izquierda, tu cuenta a la derecha
   &__grid {
     @media (min-width: 1024px) {

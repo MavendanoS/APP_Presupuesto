@@ -45,6 +45,27 @@ export function rangeMonths(range: HistoryRange, today: string = currentYearMont
   }
 }
 
+interface BarSeg {
+  id: number;
+  name: string;
+  color: string;
+  value: number;
+}
+
+/** Ordena de mayor a menor y separa las primeras `max` del resto (que se muestra sumado) */
+export function splitBreakdown(segs: BarSeg[], max: number) {
+  const sorted = [...segs].sort((a, b) => b.value - a.value);
+  // Si sobra una sola cuenta se muestra con su nombre en vez de "Otras 1 cuentas"
+  if (sorted.length === max + 1) max += 1;
+  const rest = sorted.slice(max);
+  return {
+    breakdown: sorted.slice(0, max),
+    restIds: rest.map((s) => s.id),
+    restCount: rest.length,
+    restTotal: rest.reduce((sum, s) => sum + s.value, 0)
+  };
+}
+
 /**
  * Historial unificado: Pagos | Ingresos, rangos rápidos y filtro de una o varias cuentas.
  */
@@ -221,16 +242,27 @@ export class HistoryComponent implements OnInit {
     const current = currentYearMonth();
     const showEvery = months.length > 8 ? 2 : 1;
 
+    const incomeName = this.localeService.t('history.tabIncomes');
+    const lastIndex = months.length - 1;
+
     return months.map((month, i) => {
       const segs = this.isPayments()
         ? active
-            .map((s) => ({ id: s.id, color: s.color, value: index.get(`${s.id}|${month}`)?.amount ?? 0 }))
+            .map((s) => ({ id: s.id, name: s.name, color: s.color, value: index.get(`${s.id}|${month}`)?.amount ?? 0 }))
             .filter((seg) => seg.value > 0)
         : totals[i] > 0
-          ? [{ id: 0, color: 'var(--paid)', value: totals[i] }]
+          ? [{ id: 0, name: incomeName, color: 'var(--paid)', value: totals[i] }]
           : [];
+      const title = formatMonthTitle(month, locale);
       return {
         month,
+        title,
+        total: totals[i],
+        /** Tooltip: las 6 cuentas de mayor monto; el resto se suma en una fila */
+        ...splitBreakdown(segs, 6),
+        /** Dónde se ancla el tooltip para no salirse por los bordes */
+        align: i <= 1 ? 'start' : i >= lastIndex - 1 ? 'end' : 'center',
+        ariaLabel: `${title}: ${formatCLP(totals[i])}`,
         label: formatMonthName(month, locale, 'short'),
         showLabel: (months.length - 1 - i) % showEvery === 0,
         value: formatCompactCLP(totals[i], locale),
@@ -386,9 +418,52 @@ export class HistoryComponent implements OnInit {
     this.selectedIds.set([...ids]);
   }
 
-  /** Cierra el panel al tocar fuera del selector */
+  // --- Tooltip de las barras ---
+  /** Mes de la barra con el tooltip abierto */
+  activeBar = signal<string | null>(null);
+  /** Cuenta bajo el mouse dentro de la barra (se destaca en el tooltip) */
+  activeSeg = signal<number | null>(null);
+
+  onBarEnter(month: string, event: PointerEvent): void {
+    if (event.pointerType === 'mouse') this.activeBar.set(month);
+  }
+
+  onBarLeave(event: PointerEvent): void {
+    if (event.pointerType === 'mouse') {
+      this.activeBar.set(null);
+      this.activeSeg.set(null);
+    }
+  }
+
+  /** Toque o clic: abre o cierra el tooltip de esa barra */
+  onBarClick(month: string, event: MouseEvent): void {
+    // Con mouse ya se abrió al pasar por encima: el clic no lo cierra
+    if ((event as PointerEvent).pointerType === 'mouse') {
+      this.activeBar.set(month);
+      return;
+    }
+    this.activeSeg.set(null);
+    this.activeBar.set(this.activeBar() === month ? null : month);
+  }
+
+  onSegEnter(id: number, event: PointerEvent): void {
+    if (event.pointerType === 'mouse') this.activeSeg.set(id);
+  }
+
+  closeBarTooltip(): void {
+    this.activeBar.set(null);
+    this.activeSeg.set(null);
+  }
+
+  /** Cierra el panel del selector o el tooltip al tocar fuera */
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
+    if (this.activeBar()) {
+      const insideBar = event
+        .composedPath()
+        .some((el) => el instanceof HTMLElement && el.classList.contains('bars__col'));
+      if (!insideBar) this.closeBarTooltip();
+    }
     if (!this.pickerOpen()) return;
     const picker = (this.host.nativeElement as HTMLElement).querySelector('.picker');
     // composedPath: el botón "Limpiar" desaparece al tocarlo y contains() ya no lo encontraría

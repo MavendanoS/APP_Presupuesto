@@ -140,6 +140,39 @@ textarea:focus-visible,
   }
 }
 
+// Cabecera que queda fija arriba al desplazarse (selector de mes, pestañas, título)
+.sticky-head {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  background: var(--bg);
+
+  @media (min-width: 768px) {
+    // Cubre también el margen lateral de la página
+    margin-left: calc(-1 * clamp(16px, 4vw, 48px));
+    margin-right: calc(-1 * clamp(16px, 4vw, 48px));
+    padding-left: clamp(16px, 4vw, 48px);
+    padding-right: clamp(16px, 4vw, 48px);
+  }
+}
+
+// Línea y sombra suave solo cuando ya se bajó (navegadores que lo soportan)
+@supports (animation-timeline: scroll()) {
+  .sticky-head {
+    animation: sticky-head-shadow linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 24px;
+  }
+
+  @keyframes sticky-head-shadow {
+    to {
+      box-shadow: 0 1px 0 var(--line), 0 8px 16px -12px rgba(22, 35, 28, 0.3);
+    }
+  }
+}
+
 .page-title {
   margin: 0;
   padding: 8px 24px 14px;
