@@ -59,32 +59,92 @@
       <!-- Filtro por cuenta (una o varias) -->
       @if (isPayments() && chipServices().length > 0) {
         <div class="filter-card">
-          <div class="filter-card__head">
-            <span id="filtro-cuentas" class="filter-card__label">{{ filterLabel() }}</span>
-            @if (hasSelection()) {
-              <button type="button" class="ui-btn ui-btn--link filter-card__clear" (click)="clearSelection()">
-                {{ 'history.clear' | transloco }}
-              </button>
-            }
-          </div>
-          <div class="filter-card__chips" role="group" aria-labelledby="filtro-cuentas">
-            <button type="button" class="chip" [attr.aria-pressed]="!hasSelection()" (click)="clearSelection()">
-              {{ 'history.all' | transloco }}
+          <div class="picker" (keydown.escape)="closePicker(true)">
+            <button
+              #pickerTrigger
+              type="button"
+              class="picker__trigger"
+              aria-haspopup="true"
+              aria-controls="picker-panel"
+              [attr.aria-expanded]="pickerOpen()"
+              (click)="togglePicker()"
+            >
+              <span class="picker__label">{{ 'history.accounts' | transloco }}</span>
+              <span class="picker__value">{{ hasSelection() ? filterLabel() : ('history.all' | transloco) }}</span>
+              <svg class="picker__chevron" [class.is-open]="pickerOpen()" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
             </button>
-            @for (s of chipServices(); track s.id) {
-              <button
-                type="button"
-                class="chip chip--service"
-                [attr.aria-pressed]="isSelected(s.id)"
-                [style.--chip-color]="s.color"
-                [style.--chip-tint]="s.tint"
-                (click)="toggleService(s.id)"
-              >
-                <span class="dot" [style.background]="s.color" aria-hidden="true"></span>
-                {{ s.name }}
-              </button>
+
+            @if (pickerOpen()) {
+              <div id="picker-panel" class="picker__panel" role="group" [attr.aria-label]="'history.filterByAccount' | transloco">
+                <div class="search picker__search">
+                  <label for="buscar-cuenta-historial" class="visually-hidden">{{ 'history.searchAccount' | transloco }}</label>
+                  <svg class="search__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"></path></svg>
+                  <input
+                    #pickerSearch
+                    id="buscar-cuenta-historial"
+                    class="search__input"
+                    type="search"
+                    autocomplete="off"
+                    [value]="pickerQuery()"
+                    (input)="onPickerQuery($event)"
+                    [placeholder]="'history.searchAccount' | transloco"
+                  />
+                </div>
+
+                <div class="picker__actions">
+                  @if (pickerQuery() && matchingServices().length > 0) {
+                    <button type="button" class="ui-btn ui-btn--link picker__action" (click)="selectMatches()">
+                      {{ 'history.selectMatches' | transloco: { count: matchingServices().length } }}
+                    </button>
+                  }
+                  @if (hasSelection()) {
+                    <button type="button" class="ui-btn ui-btn--link picker__action" (click)="clearSelection()">
+                      {{ 'history.clear' | transloco }}
+                    </button>
+                  }
+                </div>
+
+                <ul class="picker__list">
+                  @for (s of matchingServices(); track s.id) {
+                    <li>
+                      <label class="picker__option">
+                        <input type="checkbox" class="picker__check" [checked]="isSelected(s.id)" (change)="toggleService(s.id)" />
+                        <span class="dot" [style.background]="s.color" aria-hidden="true"></span>
+                        <span class="picker__name">{{ s.name }}</span>
+                      </label>
+                    </li>
+                  } @empty {
+                    <li class="picker__empty" role="status">{{ 'history.noMatches' | transloco }}</li>
+                  }
+                </ul>
+
+                <button type="button" class="ui-btn ui-btn--primary picker__done" (click)="closePicker(true)">
+                  {{ 'history.done' | transloco }}
+                </button>
+              </div>
             }
           </div>
+
+          <!-- Lo elegido queda a la vista y se puede quitar de a uno -->
+          @if (hasSelection()) {
+            <ul class="picked" [attr.aria-label]="filterLabel()">
+              @for (s of selectedServices(); track s.id) {
+                <li>
+                  <button
+                    type="button"
+                    class="picked__tag"
+                    [style.--chip-color]="s.color"
+                    [style.--chip-tint]="s.tint"
+                    [attr.aria-label]="'history.removeAccount' | transloco: { name: s.name }"
+                    (click)="toggleService(s.id)"
+                  >
+                    <span class="picked__name">{{ s.name }}</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
         </div>
       }
 

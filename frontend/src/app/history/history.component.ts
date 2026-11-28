@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, afterNextRender, computed, inject, Injector, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -19,6 +19,7 @@ import {
   formatMonthTitle,
   formatShortDate,
   joinNames,
+  normalizeText,
   tintColor
 } from '../shared/utils/format.utils';
 
@@ -114,6 +115,27 @@ export class HistoryComponent implements OnInit {
   });
 
   hasSelection = computed(() => this.selectedIds().length > 0);
+
+  // --- Selector de cuentas (panel con buscador y casillas) ---
+  private host = inject(ElementRef<HTMLElement>);
+  private injector = inject(Injector);
+  private pickerTrigger = viewChild<ElementRef<HTMLButtonElement>>('pickerTrigger');
+  private pickerSearch = viewChild<ElementRef<HTMLInputElement>>('pickerSearch');
+  pickerOpen = signal(false);
+  pickerQuery = signal('');
+
+  /** Cuentas que coinciden con lo escrito (sin distinguir tildes ni mayúsculas), A-Z */
+  matchingServices = computed(() => {
+    const q = normalizeText(this.pickerQuery());
+    const all = this.chipServices();
+    return q ? all.filter((s) => normalizeText(s.name).includes(q)) : all;
+  });
+
+  /** Cuentas elegidas, en orden A-Z */
+  selectedServices = computed(() => {
+    const ids = new Set(this.selectedIds());
+    return this.chipServices().filter((s) => ids.has(s.id));
+  });
 
   /** Cuentas consideradas: las elegidas o todas */
   activeServices = computed(() => {
@@ -332,6 +354,45 @@ export class HistoryComponent implements OnInit {
 
   clearSelection(): void {
     this.selectedIds.set([]);
+  }
+
+  togglePicker(): void {
+    if (this.pickerOpen()) {
+      this.closePicker(false);
+      return;
+    }
+    this.pickerOpen.set(true);
+    // En computador el foco va directo al buscador; en celular no, para no abrir el teclado
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      afterNextRender(() => this.pickerSearch()?.nativeElement.focus(), { injector: this.injector });
+    }
+  }
+
+  closePicker(returnFocus: boolean): void {
+    if (!this.pickerOpen()) return;
+    this.pickerOpen.set(false);
+    this.pickerQuery.set('');
+    if (returnFocus) this.pickerTrigger()?.nativeElement.focus();
+  }
+
+  onPickerQuery(event: Event): void {
+    this.pickerQuery.set((event.target as HTMLInputElement).value);
+  }
+
+  /** Agrega a la selección todas las cuentas que coinciden con la búsqueda */
+  selectMatches(): void {
+    const ids = new Set(this.selectedIds());
+    for (const s of this.matchingServices()) ids.add(s.id);
+    this.selectedIds.set([...ids]);
+  }
+
+  /** Cierra el panel al tocar fuera del selector */
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (!this.pickerOpen()) return;
+    const picker = (this.host.nativeElement as HTMLElement).querySelector('.picker');
+    // composedPath: el botón "Limpiar" desaparece al tocarlo y contains() ya no lo encontraría
+    if (picker && !event.composedPath().includes(picker)) this.closePicker(false);
   }
 
   isSelected(id: number): boolean {
