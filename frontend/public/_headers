@@ -41,3 +41,8 @@
 
 /i18n/*
   Cache-Control: no-cache
+
+# Verificacion de la app Android (Play Store): Google la lee como JSON
+/.well-known/assetlinks.json
+  Content-Type: application/json
+  Cache-Control: public, max-age=3600

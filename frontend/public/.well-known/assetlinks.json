@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "cl.mavendano.presupuesto",
+      "sha256_cert_fingerprints": [
+        "48:1A:31:DA:86:0B:15:7C:74:32:DF:73:4C:A8:F0:93:2F:DC:9F:3C:7C:D6:38:C1:BC:72:BA:38:48:8D:B5:DA"
+      ]
+    }
+  }
+]
