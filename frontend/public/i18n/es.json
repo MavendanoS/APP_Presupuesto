@@ -45,7 +45,6 @@
     "monthUpToDate": "Mes al día",
     "allBillsPaid": "Todas las cuentas pagadas",
     "pendingCount": "{{pending}} de {{total}} cuentas pendientes",
-    "stripLabel": "{{paid}} de {{total}} cuentas pagadas",
     "incomes": "Ingresos",
     "paid": "Pagado",
     "toPay": "Por pagar",

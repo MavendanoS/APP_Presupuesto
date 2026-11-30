@@ -1,13 +1,14 @@
-import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
-import { RouterModule } from '@angular/router';
+import { Component, HostListener, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { Subject, catchError, of, switchMap } from 'rxjs';
+import { Subject, catchError, forkJoin, of, switchMap } from 'rxjs';
 import { MonthlyPaymentService } from '../core/services/monthly-payment.service';
+import { MonthlyIncomeService } from '../core/services/monthly-income.service';
 import { LocaleService } from '../core/services/locale.service';
 import { AmountVisibilityService } from '../core/services/amount-visibility.service';
 import { ViewportService } from '../core/services/viewport.service';
-import { BudgetSummary, ChecklistItem } from '../core/models';
+import { BudgetSummary, ChecklistItem, MonthlyIncome } from '../core/models';
 import { LoadingComponent } from '../shared/components/loading/loading.component';
 import { ErrorMessageComponent } from '../shared/components/error-message/error-message.component';
 import { BottomSheetComponent } from '../shared/components/bottom-sheet/bottom-sheet.component';
@@ -16,6 +17,7 @@ import { AutofocusDirective } from '../shared/directives/autofocus.directive';
 import {
   addMonths,
   currentYearMonth,
+  isValidYearMonth,
   lastDayOfMonthISO,
   todayLocalISO
 } from '../shared/utils/date.utils';
@@ -67,12 +69,19 @@ const EMPTY_SUMMARY: BudgetSummary['summary'] = {
 export class DashboardComponent implements OnInit {
   private localeService = inject(LocaleService);
   private paymentService = inject(MonthlyPaymentService);
+  private incomeService = inject(MonthlyIncomeService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private amounts = inject(AmountVisibilityService);
   readonly isDesktop = inject(ViewportService).isDesktop;
 
   loading = signal(true);
   errorMessage = signal<string | null>(null);
   budgetData = signal<BudgetSummary | null>(null);
+  /** Ingresos registrados en el mes que se está viendo */
+  incomes = signal<MonthlyIncome[]>([]);
+  /** Menú de opciones de un ingreso abierto (id del ingreso) */
+  incomeMenuFor = signal<number | null>(null);
   currentMonth = signal(currentYearMonth());
   readonly showAmounts = this.amounts.visible;
 
@@ -132,11 +141,6 @@ export class DashboardComponent implements OnInit {
     () => !!this.normalizedQuery() && this.pendingShown().length === 0 && this.paidShown().length === 0
   );
 
-  /** Tira de cuentas: un segmento por cuenta, lleno si está pagada */
-  strip = computed(() =>
-    this.items().map((item) => ({ id: item.service_id, color: item.color, paid: item.is_paid }))
-  );
-
   heroLabelKey = computed(() => (this.allPaid() ? 'dashboard.monthUpToDate' : 'dashboard.leftToPay'));
 
   monthNameLower = computed(() =>
@@ -183,18 +187,24 @@ export class DashboardComponent implements OnInit {
         switchMap(() => {
           this.loading.set(true);
           this.errorMessage.set(null);
-          return this.paymentService.getBudgetSummary(this.currentMonth(), this.avgMonths).pipe(
-            catchError((error) => {
-              this.errorMessage.set(error?.message || this.localeService.t('messages.loadError'));
-              return of(null);
-            })
-          );
+          const month = this.currentMonth();
+          const onError = (error: { message?: string }) => {
+            this.errorMessage.set(error?.message || this.localeService.t('messages.loadError'));
+            return of(null);
+          };
+          return forkJoin({
+            budget: this.paymentService.getBudgetSummary(month, this.avgMonths).pipe(catchError(onError)),
+            incomes: this.incomeService.getMonthlySummary(month).pipe(catchError(onError))
+          });
         }),
         takeUntilDestroyed()
       )
-      .subscribe((data) => {
-        if (data) {
-          this.budgetData.set(data);
+      .subscribe(({ budget, incomes }) => {
+        if (budget) {
+          this.budgetData.set(budget);
+        }
+        if (incomes) {
+          this.incomes.set(incomes.incomes ?? []);
         }
         this.loading.set(false);
       });
@@ -207,11 +217,17 @@ export class DashboardComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    // Al volver del formulario de ingresos se mantiene el mes (?month=YYYY-MM)
+    const monthParam = this.route.snapshot.queryParamMap.get('month');
+    if (isValidYearMonth(monthParam)) {
+      this.currentMonth.set(monthParam);
+    }
     this.loadData();
   }
 
   loadData(): void {
     this.cancelEdit();
+    this.incomeMenuFor.set(null);
     this.reload$.next();
   }
 
@@ -230,18 +246,68 @@ export class DashboardComponent implements OnInit {
   }
 
   previousMonth(): void {
-    this.currentMonth.set(addMonths(this.currentMonth(), -1));
-    this.loadData();
+    this.changeMonth(addMonths(this.currentMonth(), -1));
   }
 
   nextMonth(): void {
-    this.currentMonth.set(addMonths(this.currentMonth(), 1));
-    this.loadData();
+    this.changeMonth(addMonths(this.currentMonth(), 1));
   }
 
   goToCurrentMonth(): void {
-    this.currentMonth.set(currentYearMonth());
+    this.changeMonth(currentYearMonth());
+  }
+
+  /** Cambia de mes, recarga y deja el mes en la URL solo si no es el actual */
+  private changeMonth(yearMonth: string): void {
+    this.currentMonth.set(yearMonth);
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { month: yearMonth === currentYearMonth() ? null : yearMonth },
+      queryParamsHandling: 'merge',
+      replaceUrl: true
+    });
     this.loadData();
+  }
+
+  // --- Ingresos del mes ---
+
+  scrollToIncomes(): void {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document
+      .getElementById('ingresos-del-mes')
+      ?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  toggleIncomeMenu(income: MonthlyIncome, event: Event): void {
+    event.stopPropagation();
+    this.incomeMenuFor.set(this.incomeMenuFor() === income.id ? null : income.id);
+  }
+
+  /** Cierra el menú de un ingreso al tocar fuera o con Esc */
+  @HostListener('document:click')
+  @HostListener('document:keydown.escape')
+  closeIncomeMenu(): void {
+    if (this.incomeMenuFor() !== null) this.incomeMenuFor.set(null);
+  }
+
+  editIncome(income: MonthlyIncome): void {
+    this.incomeMenuFor.set(null);
+    this.router.navigate(['/incomes/edit', income.id]);
+  }
+
+  deleteIncome(income: MonthlyIncome): void {
+    this.incomeMenuFor.set(null);
+    const confirmed = confirm(
+      this.localeService.t('incomes.confirmDelete', { description: income.description })
+    );
+    if (!confirmed) return;
+
+    this.incomeService.delete(income.id).subscribe({
+      next: () => this.loadData(),
+      error: (error) => {
+        this.errorMessage.set(error?.message || this.localeService.t('messages.deleteError'));
+      }
+    });
   }
 
   isCurrentMonth(): boolean {

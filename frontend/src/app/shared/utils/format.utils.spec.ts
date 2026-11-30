@@ -68,7 +68,7 @@ describe('format.utils', () => {
 describe('sectionForUrl', () => {
   it('marca Ajustes también en formularios de cuentas y perfil', () => {
     expect(sectionForUrl('/dashboard')).toBe('month');
-    expect(sectionForUrl('/incomes/new?month=2026-11')).toBe('incomes');
+    expect(sectionForUrl('/incomes/new?month=2026-11')).toBe('month');
     expect(sectionForUrl('/history?tab=ingresos')).toBe('history');
     expect(sectionForUrl('/services/edit/3')).toBe('settings');
     expect(sectionForUrl('/profile?tab=password')).toBe('settings');

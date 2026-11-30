@@ -118,7 +118,7 @@ export class IncomeFormComponent implements OnInit {
       this.incomeService.update(this.incomeId()!, payload).subscribe({
         next: () => {
           this.saving.set(false);
-          this.router.navigate(['/incomes'], {
+          this.router.navigate(['/dashboard'], {
             queryParams: { month: this.yearMonth() }
           });
         },
@@ -139,7 +139,7 @@ export class IncomeFormComponent implements OnInit {
       this.incomeService.create(payload).subscribe({
         next: () => {
           this.saving.set(false);
-          this.router.navigate(['/incomes'], {
+          this.router.navigate(['/dashboard'], {
             queryParams: { month: this.yearMonth() }
           });
         },
@@ -152,7 +152,7 @@ export class IncomeFormComponent implements OnInit {
   }
 
   cancel(): void {
-    this.router.navigate(['/incomes'], {
+    this.router.navigate(['/dashboard'], {
       queryParams: { month: this.yearMonth() }
     });
   }

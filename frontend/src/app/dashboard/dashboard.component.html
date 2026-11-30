@@ -47,24 +47,16 @@
                 {{ 'dashboard.pendingCount' | transloco: { pending: pendingItems().length, total: items().length } }}
               }
             </div>
-            <div
-              class="strip"
-              role="img"
-              [attr.aria-label]="'dashboard.stripLabel' | transloco: { paid: paidItems().length, total: items().length }"
-            >
-              @for (seg of strip(); track seg.id) {
-                <span class="strip__seg" [class.is-paid]="seg.paid" [style.--seg-color]="seg.color"></span>
-              }
-            </div>
           </div>
         }
 
         <!-- Resumen compacto (celular) -->
         <div class="summary-row">
-          <div class="summary-row__cell">
-            <span class="summary-row__label">{{ 'dashboard.incomes' | transloco }}</span>
+          <!-- Lleva a la sección de ingresos (al final de la pantalla en celular) -->
+          <button type="button" class="summary-row__cell summary-row__link" (click)="scrollToIncomes()">
+            <span class="summary-row__label">{{ 'dashboard.incomes' | transloco }} <i class="bi bi-chevron-down" aria-hidden="true"></i></span>
             <span class="summary-row__value amount">{{ formatAmount(totalIncomes()) }}</span>
-          </div>
+          </button>
           <div class="summary-row__cell">
             <span class="summary-row__label">{{ 'dashboard.paid' | transloco }}</span>
             <span class="summary-row__value amount">{{ formatAmount(paidTotal()) }}</span>
@@ -77,7 +69,8 @@
           </div>
         </div>
 
-        @if (totalIncomes() === 0) {
+        <!-- Celular: la sección de ingresos queda al final, así que se avisa aquí si falta registrarlos -->
+        @if (incomes().length === 0) {
           <div class="income-cta">
             <p class="income-cta__text">{{ 'dashboard.noIncomesYet' | transloco }}</p>
             <a routerLink="/incomes/new" [queryParams]="{ month: currentMonth() }" class="ui-btn ui-btn--outline">
@@ -249,6 +242,60 @@
           <span class="left-card__value amount" [class.is-negative]="projectedBalance() < 0">{{ formatAmount(projectedBalance()) }}</span>
           <span class="left-card__hint">{{ 'dashboard.leftAtMonthEndHint' | transloco }}</span>
         </div>
+
+        <!-- Ingresos del mes: al final en celular, bajo el resumen en computador -->
+        <section class="month-incomes" aria-labelledby="ingresos-del-mes">
+          <div class="month-incomes__head">
+            <h2 id="ingresos-del-mes" class="group-title month-incomes__title">{{ 'dashboard.incomes' | transloco }}</h2>
+            <a
+              routerLink="/incomes/new"
+              [queryParams]="{ month: currentMonth() }"
+              class="ui-btn ui-btn--link month-incomes__add"
+            >
+              <i class="bi bi-plus-lg" aria-hidden="true"></i>
+              {{ 'incomes.add' | transloco }}
+            </a>
+          </div>
+          @if (incomes().length === 0) {
+            <p class="empty-card month-incomes__empty">{{ 'incomes.noIncomes' | transloco }}</p>
+          } @else {
+            <ul class="surface income-list">
+              @for (income of incomes(); track income.id) {
+                <li class="income">
+                  <div class="income__text">
+                    <span class="income__name">{{ income.description }}</span>
+                    <span class="income__meta">
+                      {{ income.received_date ? formatDate(income.received_date) : ('incomes.noDate' | transloco) }}
+                    </span>
+                  </div>
+                  <span class="income__amount amount">{{ formatAmount(income.amount) }}</span>
+                  <div class="income__actions">
+                    <button
+                      type="button"
+                      class="icon-btn icon-btn--muted"
+                      [attr.aria-label]="'incomes.optionsFor' | transloco: { name: income.description }"
+                      aria-haspopup="menu"
+                      [attr.aria-expanded]="incomeMenuFor() === income.id"
+                      (click)="toggleIncomeMenu(income, $event)"
+                    >
+                      <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
+                    </button>
+                    @if (incomeMenuFor() === income.id) {
+                      <div class="menu" role="menu" (click)="$event.stopPropagation()">
+                        <button type="button" role="menuitem" class="menu__item" (click)="editIncome(income)">
+                          <i class="bi bi-pencil" aria-hidden="true"></i>{{ 'common.edit' | transloco }}
+                        </button>
+                        <button type="button" role="menuitem" class="menu__item menu__item--danger" (click)="deleteIncome(income)">
+                          <i class="bi bi-trash" aria-hidden="true"></i>{{ 'common.delete' | transloco }}
+                        </button>
+                      </div>
+                    }
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        </section>
       </aside>
     </div>
   }

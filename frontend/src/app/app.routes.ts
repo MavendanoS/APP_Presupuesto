@@ -63,8 +63,10 @@ export const routes: Routes = [
         path: 'incomes',
         children: [
           {
+            // Los ingresos del mes ahora se ven y registran en Mes
             path: '',
-            loadComponent: () => import('./incomes/income-list/income-list.component').then(m => m.IncomeListComponent)
+            pathMatch: 'full',
+            redirectTo: '/dashboard'
           },
           {
             path: 'new',

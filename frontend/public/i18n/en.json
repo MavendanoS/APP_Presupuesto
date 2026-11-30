@@ -45,7 +45,6 @@
     "monthUpToDate": "All caught up",
     "allBillsPaid": "All bills paid",
     "pendingCount": "{{pending}} of {{total}} bills pending",
-    "stripLabel": "{{paid}} of {{total}} bills paid",
     "incomes": "Income",
     "paid": "Paid",
     "toPay": "To pay",
