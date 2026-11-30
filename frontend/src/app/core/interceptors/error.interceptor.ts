@@ -34,7 +34,8 @@ const AUTH_ENDPOINTS_WITHOUT_LOGOUT = [
   '/auth/forgot-password',
   '/auth/reset-password',
   '/auth/change-password',
-  '/auth/logout'
+  '/auth/logout',
+  '/auth/account'
 ];
 
 function isAuthEndpointWithoutLogout(url: string): boolean {

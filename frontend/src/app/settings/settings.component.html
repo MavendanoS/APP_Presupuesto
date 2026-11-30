@@ -78,9 +78,20 @@
       </a>
     </li>
     <li>
+      <a class="link-row" href="/privacidad/">
+        <span class="link-row__name">{{ 'settings.privacyPolicy' | transloco }}</span>
+        <svg class="link-row__chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+      </a>
+    </li>
+    <li>
       <button type="button" class="link-row link-row--danger" (click)="logout()">
         <span class="link-row__name">{{ 'nav.logout' | transloco }}</span>
       </button>
+    </li>
+    <li>
+      <a class="link-row link-row--danger" routerLink="/profile" [queryParams]="{ tab: 'delete' }">
+        <span class="link-row__name">{{ 'settings.deleteAccount' | transloco }}</span>
+      </a>
     </li>
   </ul>
 

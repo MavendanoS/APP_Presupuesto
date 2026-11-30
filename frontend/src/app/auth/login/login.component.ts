@@ -20,6 +20,8 @@ export class LoginComponent {
   loginForm: FormGroup;
   loading = signal(false);
   errorMessage = signal<string | null>(null);
+  /** Aviso tras eliminar la cuenta (?accountDeleted=1) */
+  accountDeleted = signal(this.route.snapshot.queryParamMap.get('accountDeleted') === '1');
   appVersion = APP_VERSION;
 
   constructor(

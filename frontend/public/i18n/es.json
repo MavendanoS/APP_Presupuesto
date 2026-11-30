@@ -24,7 +24,9 @@
     "reAuthMessage": "Por seguridad, confirma tu contraseña para continuar",
     "confirm": "Confirmar",
     "logout": "Cerrar sesión",
-    "backToLogin": "Volver al inicio de sesión"
+    "backToLogin": "Volver al inicio de sesión",
+    "accountDeleted": "Tu cuenta y todos sus datos fueron eliminados.",
+    "privacyPolicy": "Política de privacidad"
   },
   "dashboard": {
     "loadingChecklist": "Cargando pagos...",
@@ -178,6 +180,11 @@
     "repeatNewPassword": "Repite tu nueva contraseña",
     "securityTitle": "Seguridad:",
     "securityMessage": "Nunca compartas tu contraseña con nadie.",
+    "deleteTitle": "Eliminar cuenta",
+    "deleteText": "Se borran tu cuenta, tus cuentas fijas, pagos e ingresos. No se puede deshacer.",
+    "deletePassword": "Escribe tu contraseña para confirmar",
+    "deleteButton": "Eliminar mi cuenta",
+    "deleteConfirm": "¿Eliminar tu cuenta y todos tus datos? Esta acción no se puede deshacer.",
     "profileUpdated": "Perfil actualizado correctamente",
     "passwordUpdated": "Contraseña actualizada correctamente",
     "preferencesUpdated": "Preferencias actualizadas correctamente",
@@ -292,6 +299,8 @@
     "changePassword": "Cambiar contraseña",
     "indicators": "Indicadores de hoy",
     "averageAmount": "Promedio {{amount}}",
-    "noAmount": "Sin monto"
+    "noAmount": "Sin monto",
+    "privacyPolicy": "Política de privacidad",
+    "deleteAccount": "Eliminar cuenta"
   }
 }

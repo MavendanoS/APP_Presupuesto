@@ -10,6 +10,7 @@ import { HttpError } from '../utils/http.js';
 import {
   createUser,
   deleteUser,
+  deleteUserAndData,
   findUserByEmail,
   findUserById,
   findUserWithPasswordById,
@@ -411,4 +412,22 @@ export async function reAuthenticateUser(db, userId, password) {
   const { isValid } = await verifyPassword(password, user.password_hash);
 
   return isValid;
+}
+
+/**
+ * Eliminar la cuenta del usuario y todos sus datos.
+ * Pide la contraseña actual para que una sesión olvidada abierta no baste.
+ * @param {Object} db - D1 database binding
+ * @param {number} userId - ID del usuario
+ * @param {string} password - Contraseña actual
+ * @returns {Promise<boolean>} false si la contraseña es incorrecta
+ */
+export async function deleteAccount(db, userId, password) {
+  const isValid = await reAuthenticateUser(db, userId, password);
+  if (!isValid) {
+    return false;
+  }
+
+  await deleteUserAndData(db, userId);
+  return true;
 }

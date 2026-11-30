@@ -37,5 +37,15 @@
       }
     }
   ],
+  "navigationUrls": [
+    "/**",
+    "!/**/*.*",
+    "!/**/*__*",
+    "!/**/*__*/**",
+    "!/privacidad",
+    "!/privacidad/**",
+    "!/eliminar-cuenta",
+    "!/eliminar-cuenta/**"
+  ],
   "navigationRequestStrategy": "performance"
 }

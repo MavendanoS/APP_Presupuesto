@@ -355,6 +355,34 @@
               </form>
             </div>
           </div>
+
+          <!-- Eliminar cuenta: borra la cuenta y todos sus datos -->
+          <section id="eliminar-cuenta" class="form-page__card delete-card" aria-labelledby="eliminar-cuenta-titulo">
+            <h2 id="eliminar-cuenta-titulo" class="profile-page__card-title">{{ 'profile.deleteTitle' | transloco }}</h2>
+            <p class="delete-card__text">{{ 'profile.deleteText' | transloco }}</p>
+            <form (submit)="$event.preventDefault(); deleteAccount()">
+              <label for="deletePassword" class="form-label">{{ 'profile.deletePassword' | transloco }}</label>
+              <input
+                type="password"
+                id="deletePassword"
+                class="form-control"
+                autocomplete="current-password"
+                [value]="deletePassword()"
+                (input)="onDeletePasswordInput($event)"
+                [class.is-invalid]="deleteError()"
+                [attr.aria-describedby]="deleteError() ? 'delete-error' : null"
+              />
+              @if (deleteError()) {
+                <div id="delete-error" class="invalid-feedback d-block" role="alert">{{ deleteError() }}</div>
+              }
+              <button type="submit" class="ui-btn ui-btn--danger delete-card__btn" [disabled]="!deletePassword() || deleting()">
+                @if (deleting()) {
+                  <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                }
+                {{ 'profile.deleteButton' | transloco }}
+              </button>
+            </form>
+          </section>
         }
 
         <!-- Security Info -->

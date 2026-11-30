@@ -9,6 +9,10 @@
             <p class="text-muted">{{ 'dashboard.financesIntro' | transloco }}</p>
           </div>
 
+          @if (accountDeleted()) {
+            <div class="alert alert-success" role="status">{{ 'auth.accountDeleted' | transloco }}</div>
+          }
+
           <!-- Error Alert -->
           @if (errorMessage()) {
             <div class="alert alert-danger alert-dismissible fade show" role="alert">
@@ -96,9 +100,12 @@
               </p>
             </div>
 
-            <!-- Version -->
+            <!-- Version y política de privacidad (página pública, fuera de la app) -->
             <div class="text-center mt-4">
-              <small class="text-muted">{{ 'common.version' | transloco }} {{ appVersion }}</small>
+              <small class="text-muted">
+                {{ 'common.version' | transloco }} {{ appVersion }} ·
+                <a href="/privacidad/" class="text-muted">{{ 'auth.privacyPolicy' | transloco }}</a>
+              </small>
             </div>
           </form>
         </div>

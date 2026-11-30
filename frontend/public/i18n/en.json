@@ -24,7 +24,9 @@
     "reAuthMessage": "For security, confirm your password to continue",
     "confirm": "Confirm",
     "logout": "Sign Out",
-    "backToLogin": "Back to sign in"
+    "backToLogin": "Back to sign in",
+    "accountDeleted": "Your account and all its data were deleted.",
+    "privacyPolicy": "Privacy policy"
   },
   "dashboard": {
     "loadingChecklist": "Loading payments...",
@@ -178,6 +180,11 @@
     "repeatNewPassword": "Repeat your new password",
     "securityTitle": "Security:",
     "securityMessage": "Never share your password with anyone.",
+    "deleteTitle": "Delete account",
+    "deleteText": "This deletes your account, your bills, payments and incomes. It cannot be undone.",
+    "deletePassword": "Enter your password to confirm",
+    "deleteButton": "Delete my account",
+    "deleteConfirm": "Delete your account and all your data? This cannot be undone.",
     "profileUpdated": "Profile updated successfully",
     "passwordUpdated": "Password updated successfully",
     "preferencesUpdated": "Preferences updated successfully",
@@ -292,6 +299,8 @@
     "changePassword": "Change password",
     "indicators": "Today’s indicators",
     "averageAmount": "Average {{amount}}",
-    "noAmount": "No amount"
+    "noAmount": "No amount",
+    "privacyPolicy": "Privacy policy",
+    "deleteAccount": "Delete account"
   }
 }

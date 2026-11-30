@@ -4,7 +4,7 @@
  */
 
 import { Router } from 'itty-router';
-import { registerUser, loginUser, getCurrentUser, generatePasswordResetToken, resetPasswordWithToken, updateUserProfile, changeUserPassword, reAuthenticateUser } from '../services/authService.js';
+import { registerUser, loginUser, getCurrentUser, generatePasswordResetToken, resetPasswordWithToken, updateUserProfile, changeUserPassword, reAuthenticateUser, deleteAccount } from '../services/authService.js';
 import { requireAuth } from '../middleware/auth.js';
 import { withRateLimit, resetRateLimit } from '../middleware/rateLimit.js';
 import { updateUserPreferences } from '../db/users.js';
@@ -247,6 +247,40 @@ authRouter.post('/re-authenticate', requireAuth(withRateLimit('re-authenticate',
     return errorResponse(error, 'Error al re-autenticar');
   }
 }, { maxAttempts: 10 })));
+
+/**
+ * DELETE /api/auth/account
+ * Eliminar la cuenta y todos sus datos (requiere la contraseña actual).
+ * Cierra la sesión borrando la cookie.
+ */
+authRouter.delete('/account', requireAuth(withRateLimit('delete-account', async (request, env) => {
+  try {
+    const { password } = await readJson(request);
+
+    if (!password) {
+      return missingFields(['password']);
+    }
+
+    const deleted = await deleteAccount(env.DB, request.user.userId, password);
+
+    if (!deleted) {
+      return jsonResponse({
+        error: 'No se pudo eliminar la cuenta',
+        message: 'Contraseña incorrecta'
+      }, 401);
+    }
+
+    await resetRateLimit(env.DB, 'delete-account', request);
+
+    return jsonResponse(
+      { success: true, message: 'Cuenta eliminada' },
+      200,
+      { 'Set-Cookie': sessionCookie('', 0) }
+    );
+  } catch (error) {
+    return errorResponse(error, 'Error al eliminar la cuenta');
+  }
+}, { maxAttempts: 5 })));
 
 /**
  * PUT /api/auth/preferences

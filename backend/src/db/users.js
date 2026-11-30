@@ -35,6 +35,22 @@ export async function deleteUser(db, userId) {
 }
 
 /**
+ * Eliminar la cuenta de un usuario y todos sus datos (pedido por el propio usuario).
+ * Se borra tabla por tabla en una sola transacción, sin depender de ON DELETE CASCADE.
+ * @param {Object} db - Binding de D1
+ * @param {number} userId
+ */
+export async function deleteUserAndData(db, userId) {
+  await db.batch([
+    db.prepare('DELETE FROM monthly_payments WHERE user_id = ?').bind(userId),
+    db.prepare('DELETE FROM monthly_incomes WHERE user_id = ?').bind(userId),
+    db.prepare('DELETE FROM payment_services WHERE user_id = ?').bind(userId),
+    db.prepare('DELETE FROM password_reset_tokens WHERE user_id = ?').bind(userId),
+    db.prepare('DELETE FROM users WHERE id = ?').bind(userId)
+  ]);
+}
+
+/**
  * Buscar usuario por email (case-insensitive). Incluye password_hash.
  * @param {Object} db - Binding de D1
  * @param {string} email

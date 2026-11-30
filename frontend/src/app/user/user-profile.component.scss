@@ -32,6 +32,23 @@
   }
 }
 
+.delete-card {
+  margin-top: 16px;
+  // Que la cabecera no lo tape al llegar desde Ajustes
+  scroll-margin-top: 16px;
+
+  &__text {
+    margin: -8px 0 16px;
+    font-size: 15px;
+    color: var(--body-2);
+  }
+
+  &__btn {
+    margin-top: 16px;
+    gap: 8px;
+  }
+}
+
 .info-box {
   display: flex;
   align-items: flex-start;

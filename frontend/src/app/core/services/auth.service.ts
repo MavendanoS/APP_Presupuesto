@@ -162,12 +162,25 @@ export class AuthService {
    * Limpiar datos del usuario
    * (el service worker no cachea respuestas de la API, así que no hay datos que purgar)
    */
-  private clearUserData(): void {
+  private clearUserData(queryParams?: Record<string, string>): void {
     this.loggingOut = false;
     this.currentUser.set(null);
     this.isAuthenticated.set(false);
 
-    this.router.navigate(['/auth/login']);
+    this.router.navigate(['/auth/login'], queryParams ? { queryParams } : {});
+  }
+
+  /**
+   * Eliminar la cuenta y todos sus datos (pide la contraseña actual).
+   * Si sale bien, el backend borra la cookie y se vuelve al inicio de sesión con un aviso.
+   */
+  deleteAccount(password: string): Observable<{ success: boolean; message: string }> {
+    return this.http.delete<{ success: boolean; message: string }>(`${this.API_URL}/account`, {
+      body: { password },
+      withCredentials: true
+    }).pipe(
+      tap(() => this.clearUserData({ accountDeleted: '1' }))
+    );
   }
 
   /**

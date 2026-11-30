@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, inject, DestroyRef } from '@angular/core';
+import { Component, OnInit, signal, inject, DestroyRef, Injector, afterNextRender } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
@@ -33,6 +33,12 @@ export class UserProfileComponent implements OnInit {
   private translocoService = inject(TranslocoService);
   private destroyRef = inject(DestroyRef);
   private route = inject(ActivatedRoute);
+  private injector = inject(Injector);
+
+  // --- Eliminar cuenta ---
+  deletePassword = signal('');
+  deleting = signal(false);
+  deleteError = signal<string | null>(null);
 
   constructor(
     private fb: FormBuilder,
@@ -65,6 +71,14 @@ export class UserProfileComponent implements OnInit {
     const tab = this.route.snapshot.queryParamMap.get('tab');
     if (tab === 'password' || tab === 'preferences' || tab === 'profile') {
       this.activeTab.set(tab);
+    }
+    // Ajustes > "Eliminar cuenta": la opción vive al final de la pestaña de seguridad
+    if (tab === 'delete') {
+      this.activeTab.set('password');
+      afterNextRender(
+        () => document.getElementById('eliminar-cuenta')?.scrollIntoView({ block: 'start' }),
+        { injector: this.injector }
+      );
     }
 
     // Cargar datos del usuario actual
@@ -231,6 +245,29 @@ export class UserProfileComponent implements OnInit {
       this.loading.set(false);
       this.error.set(err?.message || this.translocoService.translate('messages.updateError'));
     }
+  }
+
+  onDeletePasswordInput(event: Event): void {
+    this.deletePassword.set((event.target as HTMLInputElement).value);
+    this.deleteError.set(null);
+  }
+
+  /** Elimina la cuenta tras confirmar; el servicio lleva al inicio de sesión con un aviso */
+  deleteAccount(): void {
+    const password = this.deletePassword();
+    if (!password || this.deleting()) return;
+
+    const confirmed = confirm(this.translocoService.translate('profile.deleteConfirm'));
+    if (!confirmed) return;
+
+    this.deleting.set(true);
+    this.deleteError.set(null);
+    this.authService.deleteAccount(password).subscribe({
+      error: (err) => {
+        this.deleting.set(false);
+        this.deleteError.set(err?.message || this.translocoService.translate('messages.deleteError'));
+      }
+    });
   }
 
   get language() {
